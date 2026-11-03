@@ -1,0 +1,59 @@
+# PyTorch Image Inference API
+
+FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, an asynchronous bounded batching queue, and atomic Redis-backed sliding-window subscription limits.
+
+## Run on Replit
+
+The API listens on the managed `PORT` and exposes routes at the root:
+
+- `GET /health/live` — process liveness; does not require Redis or model weights.
+- `GET /health/ready` — readiness; returns HTTP 503 until the model, Redis, and API keys are ready.
+- `POST /v1/classify` — protected image inference. Send JSON `{ "image_base64": "<base64>" }` with `X-API-Key`.
+- `GET /metrics` — public metrics dashboard.
+- `GET /metrics/data` — public metrics JSON used by the dashboard.
+- `GET /docs` — OpenAPI docs.
+
+The first start downloads the pretrained ResNet-18 weights from the PyTorch model host. Allow outbound access and enough disk and memory for PyTorch and the model weights. CPU is selected by default; CUDA is used automatically when it is available.
+
+## Required Replit Secrets
+
+Add these in **Tools → Secrets**:
+
+- `REDIS_URL` — private Redis connection URL. Use TLS (`rediss://`) when the Redis provider requires it.
+- `API_KEYS_JSON` — JSON object mapping long, randomly generated API keys to `starter`, `pro`, or `enterprise`. Example structure: `{"<random-key>":"starter"}`. Do not commit real keys.
+
+The service never falls back to in-memory rate limits. If Redis is missing or unavailable, protected requests fail closed with HTTP 503. The process can still start so liveness and the public dashboard remain available; readiness will report `not_ready`.
+
+## Limits and batching
+
+Default rolling one-minute tiers are 60, 600, and 6,000 requests. Override with `RATE_LIMIT_STARTER`, `RATE_LIMIT_PRO`, or `RATE_LIMIT_ENTERPRISE`; `RATE_WINDOW_SECONDS` controls the window. Redis Lua runs the sliding-window check atomically across API workers.
+
+Queue defaults: capacity 128, max batch 8, batch collection wait 12 ms, inference timeout 30 seconds. Configure with `INFERENCE_QUEUE_CAPACITY`, `INFERENCE_BATCH_SIZE`, `INFERENCE_BATCH_WAIT_MS`, and `INFERENCE_TIMEOUT_SECONDS`. Queue overflow returns HTTP 429. Images are limited to 5 MiB and 20 million pixels by default; adjust `MAX_IMAGE_BYTES` and `MAX_IMAGE_PIXELS` as needed.
+
+Metrics keep bounded in-process latency samples and expose aggregate counters, percentiles, queue depth, batching statistics, and process/system memory. They do not expose keys, user payloads, or request headers. For multi-process or multi-instance production deployments, export metrics to a centralized monitoring system rather than relying on per-process counters.
+
+## Local development and tests
+
+Install `requirements.txt`, then run:
+
+```sh
+uvicorn inference_api.main:app --app-dir artifacts/api-server --host 0.0.0.0 --port 8000
+```
+
+The API routes will start without secrets, but `/health/ready` remains not ready and inference calls fail closed until both secrets are configured.
+
+Run focused tests:
+
+```sh
+PYTHONPATH=artifacts/api-server pytest artifacts/api-server/tests
+```
+
+Example inference request:
+
+```sh
+IMAGE_B64="$(base64 -w 0 sample.jpg)"
+curl -X POST http://localhost:8000/v1/classify \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $INFERENCE_API_KEY" \
+  -d "{\"image_base64\":\"$IMAGE_B64\"}"
+```

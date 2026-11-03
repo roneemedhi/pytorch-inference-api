@@ -5,6 +5,11 @@ dist
 tmp
 out-tsc
 *.tsbuildinfo
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 .expo
 .expo-shared
 .next
