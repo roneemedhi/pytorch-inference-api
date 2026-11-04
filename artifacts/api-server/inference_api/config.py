@@ -48,6 +48,7 @@ def _api_keys() -> dict[str, str]:
 class Settings:
     redis_url: str | None
     api_keys: dict[str, str]
+    demo_mode: bool
     tier_limits: dict[str, int]
     rate_window_seconds: int
     queue_capacity: int
@@ -75,6 +76,7 @@ class Settings:
         return cls(
             redis_url=os.getenv("REDIS_URL") or None,
             api_keys=keys,
+            demo_mode=os.getenv("DEMO_MODE", "false").strip().lower() in {"1", "true", "yes"},
             tier_limits=limits,
             rate_window_seconds=_positive_int("RATE_WINDOW_SECONDS", 60, maximum=86_400),
             queue_capacity=_positive_int("INFERENCE_QUEUE_CAPACITY", 128, maximum=10_000),

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import logging
 import math
 import time
 import uuid
+from collections import deque
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +16,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 logger = logging.getLogger("inference_api.auth")
+DEMO_API_KEY = "demo-starter-key"
 
 SLIDING_WINDOW_LUA = """
 local now = tonumber(ARGV[1])
@@ -50,37 +53,69 @@ def _lookup_tier(presented_key: str, configured_keys: dict[str, str]) -> str | N
     return matched_tier
 
 
+async def _check_demo_limit(
+    app_state: Any,
+    fingerprint: str,
+    *,
+    limit: int,
+    window_seconds: int,
+) -> tuple[bool, int, int]:
+    lock: asyncio.Lock = app_state.demo_rate_lock
+    async with lock:
+        now = time.monotonic()
+        events: deque[float] = app_state.demo_rate_limits.setdefault(fingerprint, deque())
+        cutoff = now - window_seconds
+        while events and events[0] <= cutoff:
+            events.popleft()
+        if len(events) >= limit:
+            retry_after = max(1, math.ceil(window_seconds - (now - events[0])))
+            return False, len(events), retry_after
+        events.append(now)
+        return True, len(events), 0
+
+
 async def require_api_key(request: Request) -> AuthenticatedClient:
     settings: Any = request.app.state.settings
     configured_keys = settings.api_keys
-    if not configured_keys:
+    if not configured_keys and not settings.demo_mode:
         raise HTTPException(status_code=503, detail="API key authentication is not configured.")
     presented_key = request.headers.get("x-api-key", "")
-    tier = _lookup_tier(presented_key, configured_keys) if presented_key else None
+    if settings.demo_mode and hmac.compare_digest(presented_key, DEMO_API_KEY):
+        tier = "starter"
+    else:
+        tier = _lookup_tier(presented_key, configured_keys) if presented_key else None
     if tier is None:
         raise HTTPException(status_code=401, detail="A valid X-API-Key header is required.")
 
     redis: Redis | None = request.app.state.redis
-    if redis is None:
+    if redis is None and not settings.demo_mode:
         raise HTTPException(status_code=503, detail="Rate-limit storage is unavailable.")
     limit = settings.tier_limits[tier]
     window_ms = settings.rate_window_seconds * 1_000
     now_ms = int(time.time() * 1_000)
     fingerprint = hashlib.sha256(presented_key.encode("utf-8")).hexdigest()
-    key = f"inference:rate:{fingerprint}"
-    try:
-        allowed, count, retry_after = await redis.eval(
-            SLIDING_WINDOW_LUA,
-            1,
-            key,
-            now_ms,
-            window_ms,
-            limit,
-            str(uuid.uuid4()),
+    if redis is None:
+        allowed, count, retry_after = await _check_demo_limit(
+            request.app.state,
+            fingerprint,
+            limit=limit,
+            window_seconds=settings.rate_window_seconds,
         )
-    except RedisError as exc:
-        logger.error("Redis rate-limit check failed: %s", type(exc).__name__)
-        raise HTTPException(status_code=503, detail="Rate-limit storage is unavailable.") from exc
+    else:
+        key = f"inference:rate:{fingerprint}"
+        try:
+            allowed, count, retry_after = await redis.eval(
+                SLIDING_WINDOW_LUA,
+                1,
+                key,
+                now_ms,
+                window_ms,
+                limit,
+                str(uuid.uuid4()),
+            )
+        except RedisError as exc:
+            logger.error("Redis rate-limit check failed: %s", type(exc).__name__)
+            raise HTTPException(status_code=503, detail="Rate-limit storage is unavailable.") from exc
 
     request.state.rate_limit = {
         "limit": limit,

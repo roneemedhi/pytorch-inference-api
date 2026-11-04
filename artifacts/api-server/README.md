@@ -9,20 +9,28 @@ The API listens on the managed `PORT` and exposes routes at the root:
 - `GET /health/live` — process liveness; does not require Redis or model weights.
 - `GET /health/ready` — readiness; returns HTTP 503 until the model, Redis, and API keys are ready.
 - `POST /v1/classify` — protected image inference. Send JSON `{ "image_base64": "<base64>" }` with `X-API-Key`.
+- `GET /demo` — interactive image-inference playground, enabled only in the development workflow.
+- `GET /demo/api/status` — demo-only endpoint describing the dummy key and demo limit.
 - `GET /metrics` — public metrics dashboard.
 - `GET /metrics/data` — public metrics JSON used by the dashboard.
 - `GET /docs` — OpenAPI docs.
 
 The first start downloads the pretrained ResNet-18 weights from the PyTorch model host. Allow outbound access and enough disk and memory for PyTorch and the model weights. CPU is selected by default; CUDA is used automatically when it is available.
 
-## Required Replit Secrets
+## Interactive demo
+
+The Replit development workflow enables `DEMO_MODE=true`. Open `/demo`, choose a local image or create a sample, and run it through the real ResNet-18 model and batching queue. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between instances.
+
+The production workflow sets `DEMO_MODE=false`. The demo page and demo key are disabled there. Production inference still requires the secrets below and uses Redis-backed limits; it never falls back to the demo limiter.
+
+## Required Replit Secrets for production
 
 Add these in **Tools → Secrets**:
 
 - `REDIS_URL` — private Redis connection URL. Use TLS (`rediss://`) when the Redis provider requires it.
 - `API_KEYS_JSON` — JSON object mapping long, randomly generated API keys to `starter`, `pro`, or `enterprise`. Example structure: `{"<random-key>":"starter"}`. Do not commit real keys.
 
-The service never falls back to in-memory rate limits. If Redis is missing or unavailable, protected requests fail closed with HTTP 503. The process can still start so liveness and the public dashboard remain available; readiness will report `not_ready`.
+Outside development demo mode, the service never falls back to in-memory rate limits. If Redis is missing or unavailable, protected requests fail closed with HTTP 503. The process can still start so liveness and the public dashboard remain available; readiness will report `not_ready`.
 
 ## Limits and batching
 
@@ -40,7 +48,7 @@ Install `requirements.txt`, then run:
 uvicorn inference_api.main:app --app-dir artifacts/api-server --host 0.0.0.0 --port 8000
 ```
 
-The API routes will start without secrets, but `/health/ready` remains not ready and inference calls fail closed until both secrets are configured.
+For the interactive development playground, set `DEMO_MODE=true`; the Replit development workflow already does this. Without demo mode, `/health/ready` remains not ready and inference calls fail closed until both production secrets are configured.
 
 Run focused tests:
 
