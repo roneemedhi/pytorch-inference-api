@@ -28,7 +28,7 @@ args = ["python", "-m", "uvicorn", "inference_api.main:app", "--app-dir", "artif
 [services.production.run.env]
 PORT = "8080"
 NODE_ENV = "production"
-DEMO_MODE = "false"
+DEMO_MODE = "true"
 
 [services.production.health.startup]
 path = "/health/live"

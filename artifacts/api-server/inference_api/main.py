@@ -109,7 +109,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="PyTorch Image Inference API",
         version="1.0.0",
-        description="Batched ResNet-18 image classification with Redis-backed tier limits.",
+        description="Batched ResNet-18 image classification with Redis-backed production limits and process-local public demo limits.",
         lifespan=lifespan,
         docs_url="/docs",
         redoc_url=None,

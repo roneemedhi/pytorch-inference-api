@@ -1,15 +1,15 @@
 # PyTorch Image Inference API
 
-FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, an asynchronous bounded batching queue, and atomic Redis-backed sliding-window subscription limits.
+FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, an asynchronous bounded batching queue, Redis-backed limits for protected production, and process-local limits for the public demo.
 
 ## Run on Replit
 
 The API listens on the managed `PORT` and exposes routes at the root:
 
 - `GET /health/live` — process liveness; does not require Redis or model weights.
-- `GET /health/ready` — readiness; returns HTTP 503 until the model, Redis, and API keys are ready.
+- `GET /health/ready` — readiness; returns HTTP 503 until the model and the configured rate-limit mode are ready.
 - `POST /v1/classify` — protected image inference. Send JSON `{ "image_base64": "<base64>" }` with `X-API-Key`.
-- `GET /demo` — interactive playground for live inference, concurrent bursts, API scenarios, tier limits, and metrics; enabled only in the development workflow.
+- `GET /demo` — interactive playground for live inference, concurrent bursts, API scenarios, tier limits, and metrics; enabled in the development workflow and the public demo release.
 - `GET /demo/api/status` — demo-only endpoint describing the dummy key and demo limit.
 - `GET /demo/api/fixtures` and `POST /demo/api/simulate` — demo-only sample tiers, scripted API responses, and sample traffic data. Simulations never call inference or change live counters.
 - `GET /metrics` — public metrics dashboard.
@@ -20,18 +20,18 @@ The first start downloads the pretrained ResNet-18 weights from the PyTorch mode
 
 ## Interactive demo
 
-The Replit development workflow enables `DEMO_MODE=true`. Open `/demo` to run real ResNet-18 classifications, send concurrent batches, inspect live health and metrics, and explore clearly labeled scripted outcomes for invalid keys, tier limits, queue pressure, and dependency failures. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between instances. Fixture responses and seeded traffic history are illustrative only.
+The Replit development workflow and the current public demo release enable `DEMO_MODE=true`. Open `/demo` to run real ResNet-18 classifications, send concurrent batches, inspect live health and metrics, and explore clearly labeled scripted outcomes for invalid keys, tier limits, queue pressure, and dependency failures. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between autoscale instances. Fixture responses and seeded traffic history are illustrative only. Anyone who can reach the public app can use the demo key and consume inference capacity.
 
-The production workflow sets `DEMO_MODE=false`. The demo page and demo key are disabled there. Production inference still requires the secrets below and uses Redis-backed limits; it never falls back to the demo limiter.
+This public release is a demo, not a protected paid API. For a protected production release, set `DEMO_MODE=false` and configure the secrets below; without them, inference remains fail-closed.
 
-## Required Replit Secrets for production
+## Secrets for protected production
 
-Add these in **Tools → Secrets**:
+These are not required for the current public demo. Add them in **Tools → Secrets** before switching to protected production:
 
 - `REDIS_URL` — private Redis connection URL. Use TLS (`rediss://`) when the Redis provider requires it.
 - `API_KEYS_JSON` — JSON object mapping long, randomly generated API keys to `starter`, `pro`, or `enterprise`. Example structure: `{"<random-key>":"starter"}`. Do not commit real keys.
 
-Outside development demo mode, the service never falls back to in-memory rate limits. If Redis is missing or unavailable, protected requests fail closed with HTTP 503. The process can still start so liveness and the public dashboard remain available; readiness will report `not_ready`.
+Outside demo mode, the service never falls back to in-memory rate limits. If Redis is missing or unavailable, protected requests fail closed with HTTP 503. The process can still start so liveness and the public dashboard remain available; readiness will report `not_ready`.
 
 ## Limits and batching
 
