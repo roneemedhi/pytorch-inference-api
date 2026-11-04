@@ -1,0 +1,66 @@
+[
+  {
+    "id": "d1c14b6d-0fe5-4cdf-885a-7a9533e57710",
+    "position": 1,
+    "filepath": "src/pages/slides/InferenceLab.tsx",
+    "title": "Inference Lab",
+    "description": "A real-time image inference API and interactive public demo.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "13c3fdb1-3bfb-4370-a411-7f462ab7746b",
+    "position": 2,
+    "filepath": "src/pages/slides/PayloadToPrediction.tsx",
+    "title": "From image payload to prediction",
+    "description": "The classify endpoint, authentication, response, and model runtime.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "86275091-9ad8-47c0-9c51-10ae95345376",
+    "position": 3,
+    "filepath": "src/pages/slides/BoundedBatching.tsx",
+    "title": "A bounded path to batched inference",
+    "description": "Validation, bounded queue, worker batching, overflow behavior, and flow.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "fa0f8f46-49d1-46ef-95ac-63ab14959323",
+    "position": 4,
+    "filepath": "src/pages/slides/EfficientTensor.tsx",
+    "title": "Efficient tensor inference",
+    "description": "Preprocessing, batching, inference mode, and device selection.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "db7fce4a-fc02-4e68-860f-44bec63c9240",
+    "position": 5,
+    "filepath": "src/pages/slides/AccessTiers.tsx",
+    "title": "Access tiers, with a clear demo boundary",
+    "description": "Default access tiers and the distinction between protected production and public demo.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6715b1fb-9196-4bf6-88f1-5c4b4e8e79a1",
+    "position": 6,
+    "filepath": "src/pages/slides/Playground.tsx",
+    "title": "A playground with live and simulated paths",
+    "description": "Live inference, concurrent requests, scripted scenarios, and seeded history.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "ca6bb62c-4c93-44e1-87e6-dff117ce4ed6",
+    "position": 7,
+    "filepath": "src/pages/slides/Operations.tsx",
+    "title": "Operations beyond model accuracy",
+    "description": "Health routes, metrics endpoints, tracked signals, and process-local scope.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "ed31bb55-a747-4e5b-a86a-bf143b9cd5d3",
+    "position": 8,
+    "filepath": "src/pages/slides/Close.tsx",
+    "title": "Demo now. Protected service next.",
+    "description": "Current release mode, demo behavior, production requirements, and next hardening step.",
+    "speakerNotes": ""
+  }
+]

@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-primary: var(--slide-primary);
+  --color-accent: var(--slide-accent);
+  --color-bg: var(--slide-bg);
+  --color-text: var(--slide-text);
+  --color-muted: var(--slide-muted);
+  --font-display: var(--font-display-family);
+  --font-body: var(--font-body-family);
+}
+
+:root {
+  --slide-primary: #3157d5;
+  --slide-accent: #c6d64a;
+  --slide-bg: #f3f5ef;
+  --slide-text: #17211f;
+  --slide-muted: #59645e;
+  --font-display-family: 'Space Grotesk', sans-serif;
+  --font-body-family: 'Instrument Sans', sans-serif;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--slide-bg);
+  color: var(--slide-text);
+  font-family: var(--font-body-family);
+}
+
+* { box-sizing: border-box; }
+
+.diagram-grid {
+  background-image: linear-gradient(rgba(23,33,31,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(23,33,31,.07) 1px, transparent 1px);
+  background-size: 3.1vw 3.1vw;
+}
+
+.soft-grid {
+  background-image: linear-gradient(rgba(243,245,239,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(243,245,239,.12) 1px, transparent 1px);
+  background-size: 3vw 3vw;
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide-viewer {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/inference-lab-overview/"
+title = "Inference Lab — Technical Overview"
+description = "An eight-slide technical overview of the FastAPI and PyTorch image inference API, its bounded batching design, demo access model, and operational metrics."
+version = "1.0.0"
+id = "artifacts/inference-lab-overview"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/inference-lab-overview/" ]
+localPort = 19560
+
+[services.development]
+run = "pnpm --filter @workspace/inference-lab-overview run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/inference-lab-overview", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/inference-lab-overview/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19560"
+BASE_PATH = "/inference-lab-overview/"

@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/inference-lab-film/"
+title = "Inference Lab — Film"
+description = "A short animated film introducing the FastAPI and PyTorch image inference API, interactive public demo, and production hardening path."
+version = "1.0.0"
+id = "artifacts/inference-lab-film"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/inference-lab-film/" ]
+localPort = 23789
+
+[services.development]
+run = "pnpm --filter @workspace/inference-lab-film run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/inference-lab-film", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/inference-lab-film/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23789"
+BASE_PATH = "/inference-lab-film/"
