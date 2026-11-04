@@ -9,8 +9,9 @@ The API listens on the managed `PORT` and exposes routes at the root:
 - `GET /health/live` — process liveness; does not require Redis or model weights.
 - `GET /health/ready` — readiness; returns HTTP 503 until the model, Redis, and API keys are ready.
 - `POST /v1/classify` — protected image inference. Send JSON `{ "image_base64": "<base64>" }` with `X-API-Key`.
-- `GET /demo` — interactive image-inference playground, enabled only in the development workflow.
+- `GET /demo` — interactive playground for live inference, concurrent bursts, API scenarios, tier limits, and metrics; enabled only in the development workflow.
 - `GET /demo/api/status` — demo-only endpoint describing the dummy key and demo limit.
+- `GET /demo/api/fixtures` and `POST /demo/api/simulate` — demo-only sample tiers, scripted API responses, and sample traffic data. Simulations never call inference or change live counters.
 - `GET /metrics` — public metrics dashboard.
 - `GET /metrics/data` — public metrics JSON used by the dashboard.
 - `GET /docs` — OpenAPI docs.
@@ -19,7 +20,7 @@ The first start downloads the pretrained ResNet-18 weights from the PyTorch mode
 
 ## Interactive demo
 
-The Replit development workflow enables `DEMO_MODE=true`. Open `/demo`, choose a local image or create a sample, and run it through the real ResNet-18 model and batching queue. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between instances.
+The Replit development workflow enables `DEMO_MODE=true`. Open `/demo` to run real ResNet-18 classifications, send concurrent batches, inspect live health and metrics, and explore clearly labeled scripted outcomes for invalid keys, tier limits, queue pressure, and dependency failures. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between instances. Fixture responses and seeded traffic history are illustrative only.
 
 The production workflow sets `DEMO_MODE=false`. The demo page and demo key are disabled there. Production inference still requires the secrets below and uses Redis-backed limits; it never falls back to the demo limiter.
 

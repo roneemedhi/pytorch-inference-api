@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A safe, practical playground for the Inference Lab image classification API.">
+  <title>Inference Lab — API playground</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10171b;
+      --surface: #172126;
+      --surface-raised: #1c292e;
+      --surface-deep: #0d1316;
+      --line: #2c3b40;
+      --line-soft: #243238;
+      --text: #e8eeeb;
+      --muted: #9aaba7;
+      --dim: #70817e;
+      --mint: #a9e8c6;
+      --mint-strong: #5ed19b;
+      --amber: #efc48a;
+      --red: #f0948a;
+      --blue: #9cc8dc;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse at 84% -12%, rgba(94, 209, 155, .09), transparent 34rem),
+        radial-gradient(ellipse at -20% 38%, rgba(91, 132, 143, .08), transparent 34rem),
+        var(--bg);
+    }
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      opacity: .09;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    button, input, select { font: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--mint-strong);
+      outline-offset: 3px;
+    }
+    .shell { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      height: 72px; border-bottom: 1px solid rgba(157, 181, 175, .14);
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 2;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-mark {
+      width: 30px; height: 30px; border: 1px solid rgba(169, 232, 198, .7);
+      border-radius: 9px; display: grid; place-items: center; color: var(--mint);
+      background: rgba(94, 209, 155, .08);
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-name { font-size: 13px; letter-spacing: .02em; font-weight: 650; }
+    .brand-name span { color: var(--muted); font-weight: 450; }
+    .top-links { display: flex; align-items: center; gap: 24px; }
+    .top-links a { text-decoration: none; color: var(--muted); font-size: 12px; transition: color .18s; }
+    .top-links a:hover { color: var(--mint); }
+    .system-pill, .pill {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line);
+      border-radius: 999px; padding: 7px 10px; color: var(--muted); font-size: 11px;
+      background: rgba(21, 31, 35, .74); white-space: nowrap;
+    }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+    .dot.live { background: var(--mint-strong); box-shadow: 0 0 0 3px rgba(94, 209, 155, .11); }
+    .dot.warn { background: var(--amber); }
+    .dot.fail { background: var(--red); }
+    .hero { padding: 60px 0 33px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; }
+    .eyebrow {
+      display: flex; align-items: center; gap: 9px; text-transform: uppercase; letter-spacing: .16em;
+      color: var(--mint); font: 600 10px var(--mono);
+    }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--mint-strong); }
+    h1 { font-size: clamp(34px, 5vw, 58px); letter-spacing: -.065em; line-height: 1.02; font-weight: 570; margin: 18px 0 14px; }
+    h1 .accent { color: var(--mint); }
+    .hero-copy { max-width: 610px; color: var(--muted); line-height: 1.7; font-size: 14px; margin: 0; }
+    .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding-bottom: 3px; }
+    .hero-side small { color: var(--dim); font: 11px var(--mono); }
+    .endpoint { font: 12px var(--mono); color: var(--text); padding: 9px 11px; background: var(--surface-deep); border: 1px solid var(--line); border-radius: 7px; }
+    .endpoint b { color: var(--mint); font-weight: 600; margin-right: 8px; }
+    .status-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line);
+      background: rgba(21, 31, 35, .78); border-radius: 11px; overflow: hidden; margin-bottom: 35px;
+    }
+    .status-cell { padding: 14px 17px; min-width: 0; border-right: 1px solid var(--line-soft); }
+    .status-cell:last-child { border-right: 0; }
+    .status-label { color: var(--dim); text-transform: uppercase; letter-spacing: .12em; font: 9px var(--mono); margin-bottom: 8px; }
+    .status-value { font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+    .status-value em { font: normal 11px var(--mono); color: var(--muted); }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 36px 0 16px; }
+    .section-heading h2 { font-size: 19px; letter-spacing: -.035em; font-weight: 570; margin: 0 0 5px; }
+    .section-heading p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
+    .section-index { color: var(--dim); font: 11px var(--mono); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(330px, .88fr); gap: 14px; align-items: stretch; }
+    .panel {
+      border: 1px solid var(--line); background: linear-gradient(145deg, rgba(27, 39, 44, .98), rgba(21, 31, 35, .98));
+      border-radius: 12px; overflow: hidden; min-width: 0;
+    }
+    .panel-head { padding: 17px 19px; border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .panel-title { font-size: 13px; font-weight: 620; letter-spacing: -.01em; }
+    .panel-subtitle { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .panel-body { padding: 19px; }
+    .dropzone {
+      position: relative; min-height: 215px; border: 1px dashed #4b625f; border-radius: 9px;
+      background: radial-gradient(ellipse at 50% 45%, rgba(94, 209, 155, .065), transparent 62%), #121b1f;
+      display: grid; place-items: center; text-align: center; padding: 18px; transition: border-color .2s, background .2s;
+      cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--mint-strong); background-color: #172522; }
+    .dropzone.has-image { display: block; cursor: default; }
+    .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .drop-inner { pointer-events: none; }
+    .upload-icon { width: 35px; height: 35px; margin: 0 auto 12px; border-radius: 10px; color: var(--mint); background: rgba(94, 209, 155, .1); display: grid; place-items: center; }
+    .upload-icon svg { width: 18px; }
+    .drop-title { font-size: 13px; font-weight: 560; margin: 0 0 5px; }
+    .drop-hint { color: var(--muted); font-size: 11px; margin: 0; line-height: 1.55; }
+    .drop-hint strong { color: var(--mint); font-weight: 550; }
+    .image-preview { width: 100%; height: 198px; object-fit: contain; background: #0b1114; border-radius: 6px; }
+    .image-meta { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font: 10px var(--mono); padding: 10px 2px 0; }
+    .inline-controls { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px; border: 1px solid var(--line); border-radius: 7px; padding: 0 12px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: #202d31; color: var(--text); font-size: 11px; font-weight: 560;
+      text-decoration: none; cursor: pointer; transition: background .18s, border-color .18s, transform .18s;
+    }
+    .btn:hover:not(:disabled) { border-color: #5e8074; background: #27383b; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .btn.primary { background: var(--mint); color: #14251e; border-color: var(--mint); font-weight: 700; }
+    .btn.primary:hover:not(:disabled) { background: #bdf1d3; border-color: #bdf1d3; }
+    .btn.subtle { background: transparent; }
+    .btn.small { min-height: 30px; padding: 0 9px; font-size: 10px; }
+    .btn svg { width: 14px; height: 14px; }
+    .field-label { display: block; color: var(--muted); font: 10px var(--mono); letter-spacing: .04em; margin: 18px 0 7px; }
+    .api-key-row { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-deep); overflow: hidden; }
+    .api-key-row code { padding: 10px 11px; flex: 1; font: 11px var(--mono); color: var(--mint); overflow-wrap: anywhere; }
+    .api-key-row button { border: 0; border-left: 1px solid var(--line); border-radius: 0; }
+    .note { font-size: 10px; line-height: 1.6; color: var(--dim); margin: 8px 0 0; }
+    .result-empty { color: var(--muted); text-align: center; padding: 38px 14px; }
+    .result-empty .empty-symbol { font: 11px var(--mono); color: var(--mint); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; display: inline-block; margin-bottom: 11px; }
+    .result-empty strong { display: block; color: var(--text); font-size: 12px; font-weight: 560; margin-bottom: 5px; }
+    .result-empty span { font-size: 11px; line-height: 1.5; display: block; }
+    .result-topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 12px; }
+    .result-status { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--mint); }
+    .latency { color: var(--muted); font: 10px var(--mono); }
+    .prediction-list { display: grid; gap: 11px; }
+    .prediction { display: grid; grid-template-columns: minmax(90px, 1.15fr) minmax(65px, 1fr) 48px; gap: 10px; align-items: center; font-size: 11px; }
+    .prediction-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meter { height: 5px; border-radius: 99px; background: #304044; overflow: hidden; }
+    .meter span { height: 100%; display: block; background: var(--mint-strong); border-radius: inherit; transition: width .35s; }
+    .prediction-score { font: 10px var(--mono); color: var(--muted); text-align: right; }
+    .result-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+    .meta-box { padding: 8px 9px; background: rgba(10, 16, 18, .45); border-radius: 6px; min-width: 0; }
+    .meta-box label { display: block; color: var(--dim); font: 9px var(--mono); margin-bottom: 5px; }
+    .meta-box code { color: var(--text); font: 10px var(--mono); overflow-wrap: anywhere; }
+    .headers-list { margin-top: 13px; }
+    .headers-toggle { color: var(--blue); font: 10px var(--mono); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .header-lines { margin-top: 9px; padding: 10px; border: 1px solid var(--line-soft); background: var(--surface-deep); border-radius: 6px; font: 10px/1.8 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+    .header-lines b { color: var(--mint); font-weight: 500; }
+    .error-box { padding: 12px; border: 1px solid rgba(240, 148, 138, .35); background: rgba(112, 46, 41, .14); border-radius: 7px; color: var(--red); font-size: 11px; line-height: 1.6; }
+    .error-box strong { display: block; font-size: 12px; margin-bottom: 4px; }
+    .batch-layout { display: grid; grid-template-columns: minmax(210px, .72fr) minmax(0, 1.28fr); gap: 14px; }
+    .batch-controls { padding: 18px; }
+    .select {
+      width: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 7px; color: var(--text);
+      background: var(--surface-deep); padding: 0 10px; font-size: 11px;
+    }
+    .batch-action { width: 100%; margin-top: 16px; }
+    .queue-note { margin: 14px 0 0; padding: 11px 12px; border-left: 2px solid #75958a; background: rgba(94, 209, 155, .045); color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .batch-summary { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+    .summary-title { font-size: 12px; font-weight: 580; }
+    .summary-copy { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .summary-count { font: 11px var(--mono); color: var(--mint); white-space: nowrap; }
+    .batch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 13px; min-height: 146px; align-content: start; }
+    .batch-item { border: 1px solid var(--line-soft); background: rgba(10, 16, 18, .36); border-radius: 7px; padding: 10px; min-width: 0; }
+    .batch-item-head { display: flex; justify-content: space-between; gap: 8px; font: 10px var(--mono); color: var(--muted); margin-bottom: 7px; }
+    .batch-item-head .ok { color: var(--mint); }
+    .batch-item-head .bad { color: var(--red); }
+    .batch-item-body { font-size: 10px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+    .batch-item-body .subtle { color: var(--muted); }
+    .metrics-before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 13px 13px; }
+    .metric-snapshot { border: 1px solid var(--line-soft); background: rgba(10, 16, 18, .4); border-radius: 7px; padding: 10px; }
+    .snapshot-title { text-transform: uppercase; letter-spacing: .1em; font: 9px var(--mono); color: var(--dim); margin-bottom: 8px; }
+    .snapshot-values { display: flex; flex-wrap: wrap; gap: 7px 13px; color: var(--muted); font-size: 10px; }
+    .snapshot-values b { color: var(--text); font: 10px var(--mono); font-weight: 500; }
+    .scenario-layout { display: grid; grid-template-columns: minmax(235px, .72fr) minmax(0, 1.28fr); gap: 14px; }
+    .scenario-list { padding: 7px; }
+    .scenario-button {
+      width: 100%; display: block; border: 1px solid transparent; background: transparent; color: var(--text);
+      text-align: left; padding: 12px 11px; border-radius: 7px; cursor: pointer; transition: background .18s, border-color .18s;
+    }
+    .scenario-button:hover { background: rgba(255,255,255,.025); }
+    .scenario-button.selected { background: rgba(94, 209, 155, .07); border-color: rgba(94, 209, 155, .23); }
+    .scenario-area { color: var(--mint); font: 9px var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+    .scenario-name { font-size: 12px; font-weight: 560; margin: 6px 0 4px; }
+    .scenario-desc { font-size: 10px; color: var(--muted); line-height: 1.5; }
+    .sim-label { color: var(--amber); border: 1px solid rgba(239, 196, 138, .34); background: rgba(239, 196, 138, .08); font: 9px var(--mono); letter-spacing: .1em; padding: 5px 7px; border-radius: 4px; }
+    .sim-content { padding: 18px; }
+    .sim-warning { padding: 10px 12px; background: rgba(239, 196, 138, .055); border: 1px solid rgba(239, 196, 138, .18); border-radius: 6px; color: #cfb18a; font-size: 10px; line-height: 1.6; margin-bottom: 15px; }
+    .sim-desc { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 0 0 14px; }
+    .sim-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .method { font: 10px var(--mono); color: var(--mint); border: 1px solid var(--line); padding: 5px 7px; border-radius: 4px; }
+    .path { color: var(--muted); font: 10px var(--mono); overflow-wrap: anywhere; }
+    .sim-explanation { color: var(--muted); border-top: 1px solid var(--line-soft); margin-top: 15px; padding-top: 12px; font-size: 10px; line-height: 1.6; }
+    .code-label { color: var(--dim); text-transform: uppercase; letter-spacing: .1em; font: 9px var(--mono); margin: 13px 0 6px; }
+    pre { margin: 0; padding: 11px; max-height: 185px; overflow: auto; border-radius: 6px; border: 1px solid var(--line-soft); background: var(--surface-deep); color: #c5d6ce; font: 10px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .tier-card { border: 1px solid var(--line); background: rgba(23, 33, 38, .7); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+    .tier-card.active { border-color: rgba(94, 209, 155, .52); background: linear-gradient(145deg, rgba(34, 59, 48, .42), rgba(23, 33, 38, .8)); }
+    .tier-name { font-size: 12px; font-weight: 620; text-transform: capitalize; }
+    .tier-tag { margin-left: 8px; font: 8px var(--mono); letter-spacing: .08em; color: var(--mint); text-transform: uppercase; }
+    .tier-limit { margin: 13px 0 5px; font-size: 22px; letter-spacing: -.04em; }
+    .tier-limit span { font-size: 10px; letter-spacing: 0; font-weight: 450; color: var(--muted); }
+    .tier-foot { font-size: 10px; color: var(--muted); line-height: 1.5; }
+    .tier-example { display: inline-block; margin-top: 12px; font: 9px var(--mono); color: var(--amber); border: 1px solid rgba(239,196,138,.22); border-radius: 4px; padding: 5px 6px; }
+    .infra-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 14px; }
+    .health-body { padding: 18px; }
+    .health-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .health-state { font-size: 15px; font-weight: 560; display: flex; align-items: center; gap: 9px; text-transform: capitalize; }
+    .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .health-item { padding: 10px; background: rgba(10, 16, 18, .38); border: 1px solid var(--line-soft); border-radius: 6px; }
+    .health-item span { display: block; color: var(--dim); font: 9px var(--mono); margin-bottom: 5px; }
+    .health-item strong { font-size: 10px; font-weight: 550; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px; }
+    .metric-tile { padding: 11px; min-height: 72px; background: rgba(10, 16, 18, .4); border: 1px solid var(--line-soft); border-radius: 7px; }
+    .metric-tile span { display: block; color: var(--dim); font: 9px var(--mono); margin-bottom: 8px; }
+    .metric-tile strong { display: block; font-size: 16px; font-weight: 560; letter-spacing: -.03em; overflow-wrap: anywhere; }
+    .metric-tile small { color: var(--muted); font-size: 9px; font-weight: 450; }
+    .metrics-footer { padding: 0 16px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--dim); font: 9px var(--mono); }
+    .sample-chart-wrap { padding: 12px 16px 4px; }
+    .sample-chart { display: block; width: 100%; height: 220px; overflow: visible; }
+    .sample-gridline { stroke: var(--line-soft); stroke-width: 1; }
+    .sample-line { fill: none; stroke: var(--mint-strong); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sample-point { fill: var(--surface); stroke: var(--mint); stroke-width: 2; }
+    .sample-axis-label { fill: var(--muted); font: 10px var(--mono); }
+    .sample-footer { padding: 0 16px 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--dim); font: 9px var(--mono); }
+    .sample-table-wrap { overflow-x: auto; border-top: 1px solid var(--line-soft); }
+    .sample-table { width: 100%; border-collapse: collapse; min-width: 620px; font: 10px var(--mono); }
+    .sample-table th, .sample-table td { text-align: right; padding: 10px 13px; border-bottom: 1px solid rgba(44, 59, 64, .62); white-space: nowrap; }
+    .sample-table th { color: var(--dim); font-weight: 500; }
+    .sample-table th:first-child, .sample-table td:first-child { text-align: left; }
+    .sample-table td { color: var(--muted); }
+    .sample-table tr:last-child td { border-bottom: 0; }
+    .empty-inline { color: var(--muted); font-size: 11px; line-height: 1.6; padding: 14px; }
+    .error-inline { color: var(--red); font-size: 11px; line-height: 1.6; padding: 14px; }
+    .footer { border-top: 1px solid var(--line-soft); margin-top: 48px; padding: 22px 0 30px; display: flex; justify-content: space-between; gap: 20px; color: var(--dim); font-size: 10px; }
+    .footer-links { display: flex; gap: 17px; }
+    .footer a { color: var(--muted); text-decoration: none; }
+    .footer a:hover { color: var(--mint); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .busy { animation: breathe 1.4s ease-in-out infinite; }
+    @keyframes breathe { 0%,100% { opacity: .48 } 50% { opacity: 1 } }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding-top: 42px; }
+      .hero-side { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+      .workspace { grid-template-columns: 1fr; }
+      .batch-layout, .scenario-layout, .infra-grid { grid-template-columns: 1fr; }
+      .status-strip { grid-template-columns: repeat(2, 1fr); }
+      .status-cell:nth-child(2) { border-right: 0; }
+      .status-cell:nth-child(-n+2) { border-bottom: 1px solid var(--line-soft); }
+      .tiers { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .shell { width: min(100% - 28px, 1240px); }
+      .topbar { height: 62px; }
+      .top-links { gap: 13px; }
+      .top-links a { font-size: 10px; }
+      .top-links .system-pill { display: none; }
+      .hero { padding-top: 34px; gap: 22px; }
+      h1 { font-size: 38px; }
+      .hero-copy { font-size: 12px; }
+      .status-cell { padding: 12px; }
+      .status-value { font-size: 11px; }
+      .panel-head { padding: 14px; }
+      .panel-body, .health-body { padding: 14px; }
+      .batch-grid { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); padding: 12px; }
+      .metrics-before-after { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="#top" aria-label="Inference Lab home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10h3l2-5 3.5 10 2-5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-opacity=".38"/></svg></span>
+      <span class="brand-name">Inference Lab <span>/ API</span></span>
+    </a>
+    <nav class="top-links" aria-label="Resources">
+      <a href="#playground">Playground</a><a href="#scenarios">Scenarios</a><a href="/docs" target="_blank" rel="noreferrer">API docs</a>
+      <span class="system-pill"><i class="dot" id="nav-dot"></i><span id="nav-status">Checking service</span></span>
+    </nav>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Inference Lab · Safe sandbox</div>
+        <h1 id="page-title">Try the model.<br><span class="accent">See the service.</span></h1>
+        <p class="hero-copy">Send a real image to the live classifier, exercise its request queue, or inspect scripted API cases. Model calls use the demo-only starter key; scenario responses are simulations, not executions.</p>
+      </div>
+      <div class="hero-side">
+        <div class="endpoint"><b>POST</b>/v1/classify</div>
+        <small>Image classification · ResNet-18</small>
+      </div>
+    </section>
+
+    <section class="status-strip" aria-label="Live service summary">
+      <div class="status-cell"><div class="status-label">API process</div><div class="status-value"><i class="dot" id="health-dot"></i><span id="health-brief">Loading health…</span></div></div>
+      <div class="status-cell"><div class="status-label">Model</div><div class="status-value" id="model-brief">Checking readiness</div></div>
+      <div class="status-cell"><div class="status-label">Rate limiter</div><div class="status-value" id="limiter-brief">Loading mode</div></div>
+      <div class="status-cell"><div class="status-label">Demo allowance</div><div class="status-value"><span id="allowance-brief">Loading limit</span></div></div>
+    </section>
+
+    <section id="playground" aria-labelledby="playground-title">
+      <div class="section-heading">
+        <div><h2 id="playground-title">Live image inference</h2><p>Use a local image or generate a browser-side sample. The request goes to the actual API.</p></div>
+        <span class="section-index">01 / REAL REQUEST</span>
+      </div>
+      <div class="workspace">
+        <article class="panel">
+          <div class="panel-head"><div><div class="panel-title">Request setup</div><div class="panel-subtitle">JPEG, PNG, or WebP · encoded in-browser</div></div><span class="pill"><i class="dot live"></i>Demo key only</span></div>
+          <div class="panel-body">
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose or drop an image">
+              <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp">
+              <div class="drop-inner" id="drop-empty">
+                <div class="upload-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M3 12.5v3A1.5 1.5 0 004.5 17h11a1.5 1.5 0 001.5-1.5v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <p class="drop-title">Drop an image here, or <strong>browse files</strong></p>
+                <p class="drop-hint">The image stays in your browser until you run inference.<br>Maximum size and dimensions are enforced by the service.</p>
+              </div>
+              <div id="preview-wrap" hidden>
+                <img class="image-preview" id="image-preview" alt="Selected image preview">
+                <div class="image-meta"><span id="image-name">No image selected</span><span id="image-size">—</span></div>
+              </div>
+            </div>
+            <div class="inline-controls">
+              <button class="btn subtle" id="sample-btn" type="button"><svg viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5h11v9h-11zM2.5 10l3-3 2.5 2.5 2-2 3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10.7" cy="6" r="1" fill="currentColor"/></svg>Generate sample image</button>
+              <button class="btn subtle" id="clear-image" type="button" disabled>Clear image</button>
+            </div>
+            <label class="field-label" for="demo-key">REQUEST CREDENTIAL · X-API-KEY</label>
+            <div class="api-key-row"><code id="demo-key">Loading demo key…</code><button class="btn small subtle" id="copy-key" type="button" disabled>Copy</button></div>
+            <p class="note">This visible credential is scoped to the demo starter tier. Do not use it in an application or production environment.</p>
+          <button class="btn small subtle" id="copy-curl" type="button" style="margin-top:10px">Copy cURL template</button>
+            <button class="btn primary" id="classify-btn" type="button" disabled style="width:100%;margin-top:17px">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8.5 3.5L13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Run live inference</span>
+            </button>
+            <div class="note" id="image-error" role="status" aria-live="polite"></div>
+          </div>
+        </article>
+        <article class="panel" aria-labelledby="result-title">
+          <div class="panel-head"><div><div class="panel-title" id="result-title">Response</div><div class="panel-subtitle">Prediction, timing, and response metadata</div></div><span class="pill" id="response-badge">Waiting</span></div>
+          <div class="panel-body" id="result-content" aria-live="polite">
+            <div class="result-empty"><span class="empty-symbol">200 · application/json</span><strong>Ready when you are</strong><span>Choose or generate an image, then send one real classification request.</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="batch" aria-labelledby="batch-title">
+      <div class="section-heading">
+        <div><h2 id="batch-title">Batch and queue exercise</h2><p>Fire a concurrent burst of real requests and compare live service counters before and after.</p></div>
+        <span class="section-index">02 / CONCURRENCY</span>
+      </div>
+      <div class="batch-layout">
+        <article class="panel batch-controls">
+          <div class="panel-title">Burst configuration</div>
+          <label class="field-label" for="batch-count">CONCURRENT REQUESTS</label>
+          <select class="select" id="batch-count">
+            <option value="2">2 requests</option><option value="3">3 requests</option><option value="4" selected>4 requests</option>
+            <option value="5">5 requests</option><option value="6">6 requests</option><option value="7">7 requests</option><option value="8">8 requests</option>
+          </select>
+          <p class="note">Every request uses the selected/generated image and the demo starter key. Each outcome is shown independently.</p>
+          <button class="btn primary batch-action" id="batch-btn" type="button" disabled>Send concurrent burst</button>
+          <div class="queue-note">Requests arrive together; the server queue may collect them into model batches. Compare the live queue and batching counters around this exercise.</div>
+        </article>
+        <article class="panel">
+          <div class="batch-summary"><div><div class="summary-title">Burst results</div><div class="summary-copy" id="batch-summary">No burst has been sent yet.</div></div><span class="summary-count" id="batch-count-result">—</span></div>
+          <div class="batch-grid" id="batch-results"><div class="empty-inline">Select an image above, then send a burst to see per-request results.</div></div>
+          <div class="metrics-before-after">
+            <div class="metric-snapshot"><div class="snapshot-title">Before · live snapshot</div><div class="snapshot-values" id="metrics-before"><span>Not captured</span></div></div>
+            <div class="metric-snapshot"><div class="snapshot-title">After · live snapshot</div><div class="snapshot-values" id="metrics-after"><span>Not captured</span></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="scenarios" aria-labelledby="scenario-title">
+      <div class="section-heading">
+        <div><h2 id="scenario-title">API scenario simulator</h2><p>Explore fixtures for common service outcomes without sending them to the model.</p></div>
+        <span class="section-index">03 / SCRIPTED FIXTURES</span>
+      </div>
+      <div class="scenario-layout">
+        <article class="panel">
+          <div class="panel-head"><div><div class="panel-title">Available scenarios</div><div class="panel-subtitle">Loaded from the demo fixture API</div></div><button class="btn small subtle" id="reload-fixtures" type="button">Reload</button></div>
+          <div class="scenario-list" id="scenario-list"><div class="empty-inline busy">Loading scripted fixtures…</div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><div class="panel-title">Request and response</div><div class="panel-subtitle">Fixture details from a simulated API exchange</div></div><span class="sim-label">SIMULATED</span></div>
+          <div class="sim-content" id="scenario-detail"><div class="empty-inline">Choose a scenario to inspect its request, response, headers, and explanation.</div></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tiers" aria-labelledby="tiers-title">
+      <div class="section-heading">
+        <div><h2 id="tiers-title">Rate limits, by tier</h2><p>Values come from the demo fixtures. Only the starter demo key is usable here.</p></div>
+        <span class="section-index">04 / ACCESS MODEL</span>
+      </div>
+      <div id="tier-cards" class="tiers"><div class="panel empty-inline busy">Loading tier limits…</div></div>
+      <p class="note" style="margin-top:10px">The Pro and Enterprise limits and any related fixture error cases are illustrative. They do not include working credentials. Demo rate limiting is process-local; production deployments use Redis-backed limits.</p>
+    </section>
+
+    <section id="sample-data" aria-labelledby="sample-data-title">
+      <div class="section-heading">
+        <div><h2 id="sample-data-title">Seeded traffic sample</h2><p>Dummy time-series data for exploring the dashboard. It is separate from live service metrics.</p></div>
+        <span class="section-index">05 / FIXTURE DATA</span>
+      </div>
+      <article class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Illustrative request history</div><div class="panel-subtitle">Six sample intervals · not production telemetry</div></div>
+          <label class="field-label" for="sample-metric" style="margin:0;display:flex;align-items:center;gap:9px">
+            CHART
+            <select class="select" id="sample-metric" style="width:auto;min-width:145px">
+              <option value="requests">Requests</option>
+              <option value="p95_ms">p95 latency</option>
+              <option value="queue_depth">Queue depth</option>
+              <option value="error_rate">Error rate</option>
+              <option value="batch_size">Average batch</option>
+            </select>
+          </label>
+        </div>
+        <div class="sample-chart-wrap" id="sample-chart-wrap"><div class="empty-inline busy">Loading sample traffic fixtures…</div></div>
+        <div class="sample-footer"><span id="sample-chart-caption">Scripted demo data</span><span>Choose a series to explore</span></div>
+        <div class="sample-table-wrap"><table class="sample-table"><thead><tr><th>Interval</th><th>Requests</th><th>p95 ms</th><th>Queue</th><th>Error rate</th><th>Avg batch</th></tr></thead><tbody id="sample-table-body"><tr><td colspan="6">Loading fixture data…</td></tr></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="observability" aria-labelledby="observability-title">
+      <div class="section-heading">
+        <div><h2 id="observability-title">Service health and live metrics</h2><p>Read directly from this running API process. Refresh at any time.</p></div>
+        <span class="section-index">06 / LIVE TELEMETRY</span>
+      </div>
+      <div class="infra-grid">
+        <article class="panel">
+          <div class="panel-head"><div><div class="panel-title">Readiness</div><div class="panel-subtitle">GET /health/ready</div></div><button class="btn small subtle" id="refresh-health" type="button">Refresh</button></div>
+          <div id="health-content" class="health-body"><div class="empty-inline busy">Checking readiness…</div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><div class="panel-title">Runtime snapshot</div><div class="panel-subtitle">GET /metrics/data</div></div><button class="btn small subtle" id="refresh-metrics" type="button">Refresh metrics</button></div>
+          <div id="metrics-content"><div class="metric-grid"><div class="empty-inline busy">Loading live metrics…</div></div></div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Inference Lab · Demo environment · Real model calls are rate-limited.</span>
+      <nav class="footer-links" aria-label="API links"><a href="/metrics" target="_blank" rel="noreferrer">Metrics dashboard</a><a href="/docs" target="_blank" rel="noreferrer">OpenAPI docs</a></nav>
+    </footer>
+  </main>
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const state = { status: null, fixtures: null, sampleMetrics: [], imageBase64: "", imageName: "", imageUrl: "", busyClassify: false, busyBatch: false, selectedScenario: null };
+      const routes = { status: "/demo/api/status", fixtures: "/demo/api/fixtures", simulate: "/demo/api/simulate", classify: "/v1/classify", health: "/health/ready", metrics: "/metrics/data" };
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      const formatNumber = (value, digits = 0) => Number.isFinite(Number(value)) ? Number(value).toLocaleString(undefined, { maximumFractionDigits: digits }) : "—";
+      const safeJson = (value) => JSON.stringify(value ?? {}, null, 2);
+      const setAnnounce = (message) => { $("announcer").textContent = message; };
+      async function requestJson(url, options = {}) {
+        const response = await fetch(url, { cache: "no-store", ...options, headers: { Accept: "application/json", ...(options.headers || {}) } });
+        let data;
+        try { data = await response.json(); } catch (_) { data = { detail: `The server returned a non-JSON response (${response.status}).` }; }
+        return { response, data };
+      }
+      function setButtonBusy(button, busy, busyText) {
+        if (!button.dataset.label) button.dataset.label = button.textContent.trim();
+        button.disabled = busy;
+        button.classList.toggle("busy", busy);
+        button.textContent = busy ? busyText : button.dataset.label;
+      }
+      function dotClass(ok) { return ok ? "dot live" : "dot fail"; }
+      function getMetricValues(data) {
+        return {
+          requests: data?.requests_total,
+          inferences: data?.inferences_total,
+          queue: data?.queue?.depth,
+          batches: data?.batching?.batches_total,
+          avgBatch: data?.batching?.average_batch_size
+        };
+      }
+      function snapshotMarkup(data) {
+        if (!data) return "<span>Not captured</span>";
+        const v = getMetricValues(data);
+        return `<span>Requests <b>${escapeHtml(formatNumber(v.requests))}</b></span><span>Inferences <b>${escapeHtml(formatNumber(v.inferences))}</b></span><span>Queue <b>${escapeHtml(formatNumber(v.queue))}</b></span><span>Batches <b>${escapeHtml(formatNumber(v.batches))}</b></span><span>Avg batch <b>${escapeHtml(formatNumber(v.avgBatch, 2))}</b></span>`;
+      }
+      function pick(obj, keys) {
+        if (!obj || typeof obj !== "object") return {};
+        return Object.fromEntries(keys.filter((key) => obj[key] !== undefined).map((key) => [key, obj[key]]));
+      }
+      async function loadStatus() {
+        try {
+          const { response, data } = await requestJson(routes.status);
+          if (!response.ok) throw new Error(data.detail || `Status request failed (${response.status})`);
+          state.status = data;
+          $("demo-key").textContent = data.api_key || "Unavailable";
+          $("copy-key").disabled = !data.api_key;
+          const limit = Number(data.limit);
+          $("allowance-brief").textContent = `${Number.isFinite(limit) ? limit : "—"} requests / ${data.window_seconds ?? "—"}s`;
+          $("limiter-brief").textContent = data.rate_limiter || "Unknown";
+          $("limiter-brief").title = data.rate_limiter === "in-memory demo" ? "Process-local limiter for demo use; production uses Redis." : "Live limiter mode reported by the API.";
+        } catch (error) {
+          $("demo-key").textContent = "Status unavailable";
+          $("allowance-brief").textContent = "Unavailable";
+          $("limiter-brief").textContent = "Unavailable";
+          $("copy-key").disabled = true;
+          setAnnounce(`Demo status unavailable: ${error.message}`);
+        }
+      }
+      async function loadHealth() {
+        const button = $("refresh-health");
+        if (button) setButtonBusy(button, true, "Checking…");
+        try {
+          const { response, data } = await requestJson(routes.health);
+          if (!response.ok && response.status !== 503) throw new Error(data.detail || `Health request failed (${response.status})`);
+          const ready = data.status === "ready";
+          $("health-dot").className = dotClass(ready);
+          $("health-brief").textContent = ready ? "Ready" : (data.status || "Degraded");
+          $("nav-dot").className = dotClass(ready);
+          $("nav-status").textContent = ready ? "Service ready" : "Service degraded";
+          $("model-brief").textContent = data.model_loaded ? "Model loaded" : "Model unavailable";
+          $("health-content").innerHTML = `<div class="health-status"><div class="health-state"><i class="${dotClass(ready)}"></i>${escapeHtml(data.status || "Unknown")}</div><span class="pill">${ready ? "READY" : "CHECK DETAILS"}</span></div><div class="health-grid">
+            <div class="health-item"><span>MODEL LOADED</span><strong>${data.model_loaded ? "Yes" : "No"}</strong></div>
+            <div class="health-item"><span>REDIS CONNECTED</span><strong>${data.redis_connected ? "Yes" : "No"}</strong></div>
+            <div class="health-item"><span>API KEYS CONFIGURED</span><strong>${data.api_keys_configured ? "Yes" : "No"}</strong></div>
+            <div class="health-item"><span>DEMO MODE</span><strong>${data.demo_mode ? "Enabled" : "Disabled"}</strong></div></div>`;
+        } catch (error) {
+          $("health-dot").className = "dot fail";
+          $("health-brief").textContent = "Health unavailable";
+          $("nav-dot").className = "dot fail";
+          $("nav-status").textContent = "Health unavailable";
+          $("model-brief").textContent = "Unknown";
+          $("health-content").innerHTML = `<div class="error-inline">Could not read live readiness: ${escapeHtml(error.message)}. Use Refresh to try again.</div>`;
+        } finally { if (button) setButtonBusy(button, false); }
+      }
+      async function loadMetrics(options = {}) {
+        const button = options.button ? $(options.button) : null;
+        if (button) setButtonBusy(button, true, "Refreshing…");
+        try {
+          const { response, data } = await requestJson(routes.metrics);
+          if (!response.ok) throw new Error(data.detail || `Metrics request failed (${response.status})`);
+          renderMetrics(data);
+          return data;
+        } catch (error) {
+          $("metrics-content").innerHTML = `<div class="error-inline">Live metrics are unavailable: ${escapeHtml(error.message)}. Retry with Refresh metrics.</div>`;
+          return { error };
+        } finally { if (button) setButtonBusy(button, false); }
+      }
+      function renderMetrics(data) {
+        const latency = data.latency_ms || {};
+        const queue = data.queue || {};
+        const batching = data.batching || {};
+        const memory = data.memory || {};
+        const model = data.model || {};
+        const deps = data.dependencies || {};
+        const tiles = [
+          ["Requests", formatNumber(data.requests_total)], ["Inferences", formatNumber(data.inferences_total)], ["Errors", formatNumber(data.errors_total)],
+          ["Error rate", `${(Number(data.error_rate || 0) * 100).toFixed(2)}%`], ["Latency · p50 / p95 / p99", `${formatNumber(latency.p50, 1)} / ${formatNumber(latency.p95, 1)} / ${formatNumber(latency.p99, 1)} ms`], ["Queue depth", `${formatNumber(queue.depth)} / ${formatNumber(queue.capacity)}`],
+          ["Average batch", formatNumber(batching.average_batch_size, 2)], ["Batches completed", formatNumber(batching.batches_total)], ["Process memory", formatBytes(memory.process_rss_bytes)],
+          ["System memory", `${formatBytes(memory.system_used_bytes)} / ${formatBytes(memory.system_total_bytes)}`], ["System memory used", Number.isFinite(Number(memory.system_percent)) ? `${formatNumber(memory.system_percent, 1)}%` : "—"],
+          ["Model", model.ready ? (model.name || "Ready") : "Not loaded"], ["Device", model.device || "—"], ["Redis dependency", deps.redis_connected ? "Connected" : "Not connected"],
+          ["Demo mode", deps.demo_mode ? "Enabled" : "Disabled"], ["Uptime", Number.isFinite(Number(data.uptime_seconds)) ? `${formatNumber(data.uptime_seconds, 0)} sec` : "—"]
+        ];
+        $("metrics-content").innerHTML = `<div class="metric-grid">${tiles.map(([label, value]) => `<div class="metric-tile"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><details style="margin:0 16px 14px"><summary style="cursor:pointer;color:var(--blue);font:10px var(--mono)">Inspect complete live snapshot JSON</summary><pre style="margin-top:9px">${escapeHtml(safeJson(data))}</pre></details><div class="metrics-footer"><span>Updated ${new Date().toLocaleTimeString()}</span><span>Live process snapshot</span></div>`;
+      }
+      function formatBytes(value) {
+        let n = Number(value);
+        if (!Number.isFinite(n)) return "—";
+        const units = ["B", "KB", "MB", "GB"];
+        let index = 0;
+        while (n >= 1024 && index < units.length - 1) { n /= 1024; index++; }
+        return `${n.toFixed(index ? 1 : 0)} ${units[index]}`;
+      }
+      function renderTiers(tiers) {
+        const list = Array.isArray(tiers) ? tiers : [];
+        if (!list.length) {
+          $("tier-cards").innerHTML = `<div class="panel error-inline">No tier fixture data was returned. Reload fixtures to retry.</div>`;
+          return;
+        }
+        $("tier-cards").innerHTML = list.map((tier) => {
+          const active = !!tier.live_demo_key;
+          return `<article class="tier-card${active ? " active" : ""}"><div class="tier-name">${escapeHtml(tier.name)}${active ? '<span class="tier-tag">Live demo key</span>' : ""}</div>
+            <div class="tier-limit">${escapeHtml(formatNumber(tier.requests_per_window))}<span> requests / ${escapeHtml(formatNumber(tier.window_seconds))}s</span></div>
+            <div class="tier-foot">${active ? "The only usable credential in this playground." : "Example limit only. No credential is issued for this tier."}</div>
+            <span class="tier-example">${active ? "REAL · DEMO ONLY" : "EXAMPLE · NOT A CREDENTIAL"}</span></article>`;
+        }).join("");
+      }
+      function sampleMetricValue(sample, key) {
+        const value = Number(sample?.[key]);
+        if (!Number.isFinite(value)) return "—";
+        if (key === "error_rate") return `${(value * 100).toFixed(1)}%`;
+        if (key === "p95_ms") return `${value.toFixed(0)} ms`;
+        if (key === "batch_size") return value.toFixed(1);
+        return formatNumber(value);
+      }
+      function renderSampleMetrics(samples) {
+        state.sampleMetrics = Array.isArray(samples) ? samples : [];
+        const rows = state.sampleMetrics;
+        if (!rows.length) {
+          $("sample-chart-wrap").innerHTML = `<div class="error-inline">No sample traffic fixtures are available. Reload fixtures to retry.</div>`;
+          $("sample-table-body").innerHTML = `<tr><td colspan="6">No sample data</td></tr>`;
+          return;
+        }
+        const columns = [
+          ["Interval", "label"],
+          ["Requests", "requests"],
+          ["p95 ms", "p95_ms"],
+          ["Queue", "queue_depth"],
+          ["Error rate", "error_rate"],
+          ["Avg batch", "batch_size"]
+        ];
+        $("sample-table-body").innerHTML = rows.map((sample) => `<tr>${columns.map(([, key], index) => `<td>${escapeHtml(index === 0 ? sample[key] : sampleMetricValue(sample, key))}</td>`).join("")}</tr>`).join("");
+        drawSampleChart();
+      }
+      function drawSampleChart() {
+        const rows = state.sampleMetrics;
+        if (!rows.length) return;
+        const key = $("sample-metric").value;
+        const labels = { requests: "Requests per interval", p95_ms: "p95 latency in milliseconds", queue_depth: "Queue depth", error_rate: "Error rate", batch_size: "Average batch size" };
+        const values = rows.map((sample) => Number(sample[key])).filter(Number.isFinite);
+        if (!values.length) return;
+        const width = 900, height = 220, left = 58, right = 22, top = 19, bottom = 34;
+        const min = Math.min(0, ...values), max = Math.max(...values), span = max - min || 1;
+        const x = (index) => left + (rows.length < 2 ? 0 : index * (width - left - right) / (rows.length - 1));
+        const y = (value) => top + (max - value) * (height - top - bottom) / span;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("class", "sample-chart");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", `Simulated ${labels[key] || key} across ${rows.length} sample intervals`);
+        for (let index = 0; index < 4; index++) {
+          const fraction = index / 3;
+          const value = max - fraction * span;
+          const line = document.createElementNS(svg.namespaceURI, "line");
+          line.setAttribute("x1", String(left)); line.setAttribute("x2", String(width - right));
+          line.setAttribute("y1", String(top + fraction * (height - top - bottom)));
+          line.setAttribute("y2", line.getAttribute("y1"));
+          line.setAttribute("class", "sample-gridline");
+          svg.append(line);
+          const axis = document.createElementNS(svg.namespaceURI, "text");
+          axis.setAttribute("x", String(left - 10)); axis.setAttribute("y", String(top + fraction * (height - top - bottom) + 4));
+          axis.setAttribute("text-anchor", "end"); axis.setAttribute("class", "sample-axis-label");
+          axis.textContent = key === "error_rate" ? `${(value * 100).toFixed(0)}%` : value.toFixed(key === "batch_size" ? 1 : 0);
+          svg.append(axis);
+        }
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        path.setAttribute("class", "sample-line");
+        path.setAttribute("d", rows.map((sample, index) => `${index ? "L" : "M"} ${x(index)} ${y(Number(sample[key]))}`).join(" "));
+        svg.append(path);
+        rows.forEach((sample, index) => {
+          const circle = document.createElementNS(svg.namespaceURI, "circle");
+          circle.setAttribute("cx", String(x(index))); circle.setAttribute("cy", String(y(Number(sample[key]))));
+          circle.setAttribute("r", "4"); circle.setAttribute("class", "sample-point");
+          const title = document.createElementNS(svg.namespaceURI, "title");
+          title.textContent = `${sample.label}: ${sampleMetricValue(sample, key)}`;
+          circle.append(title); svg.append(circle);
+          const tick = document.createElementNS(svg.namespaceURI, "text");
+          tick.setAttribute("x", String(x(index))); tick.setAttribute("y", String(height - 9));
+          tick.setAttribute("text-anchor", "middle"); tick.setAttribute("class", "sample-axis-label");
+          tick.textContent = String(sample.label || "");
+          svg.append(tick);
+        });
+        $("sample-chart-wrap").replaceChildren(svg);
+        $("sample-chart-caption").textContent = `SIMULATED · ${labels[key] || key}`;
+      }
+      async function loadFixtures() {
+        const button = $("reload-fixtures");
+        setButtonBusy(button, true, "Loading…");
+        $("scenario-list").innerHTML = `<div class="empty-inline busy">Loading scripted fixtures…</div>`;
+        try {
+          const { response, data } = await requestJson(routes.fixtures);
+          if (!response.ok) throw new Error(data.detail || `Fixture request failed (${response.status})`);
+          state.fixtures = data;
+          renderTiers(data.tiers);
+          renderSampleMetrics(data.sample_metrics);
+          renderScenarioList(data.scenarios || []);
+          if (!data.scenarios?.length) $("scenario-list").innerHTML = `<div class="empty-inline">The fixture service returned no scenarios.</div>`;
+        } catch (error) {
+          state.fixtures = null;
+          $("tier-cards").innerHTML = `<div class="panel error-inline">Tier fixture data unavailable: ${escapeHtml(error.message)}. Reload fixtures to retry.</div>`;
+          $("sample-chart-wrap").innerHTML = `<div class="error-inline">Sample traffic fixtures unavailable: ${escapeHtml(error.message)}</div>`;
+          $("sample-table-body").innerHTML = `<tr><td colspan="6">Fixture data unavailable</td></tr>`;
+          $("scenario-list").innerHTML = `<div class="error-inline">Could not load scripted scenarios: ${escapeHtml(error.message)}</div>`;
+          $("scenario-detail").innerHTML = `<div class="empty-inline">The simulator is unavailable until fixtures can be loaded.</div>`;
+        } finally { setButtonBusy(button, false); }
+      }
+      function renderScenarioList(scenarios) {
+        $("scenario-list").innerHTML = scenarios.map((scenario) => `<button type="button" class="scenario-button${state.selectedScenario?.id === scenario.id ? " selected" : ""}" data-scenario-id="${escapeHtml(scenario.id)}">
+          <span class="scenario-area">${escapeHtml(scenario.area || "Service")}</span><div class="scenario-name">${escapeHtml(scenario.title)}</div><div class="scenario-desc">${escapeHtml(scenario.description)}</div></button>`).join("");
+        $("scenario-list").querySelectorAll("[data-scenario-id]").forEach((button) => button.addEventListener("click", () => selectScenario(button.dataset.scenarioId)));
+      }
+      function selectScenario(id) {
+        const scenario = state.fixtures?.scenarios?.find((item) => String(item.id) === String(id));
+        if (!scenario) return;
+        state.selectedScenario = scenario;
+        renderScenarioList(state.fixtures.scenarios);
+        renderScenarioDetail(scenario, null, false);
+      }
+      function renderScenarioDetail(scenario, simulated, pending) {
+        const requestHeaders = scenario.request_headers || {};
+        const requestBody = scenario.request_body;
+        const shown = simulated?.scenario || scenario;
+        const responseHeaders = shown.response_headers || {};
+        const responseBody = shown.response_body;
+        $("scenario-detail").innerHTML = `<div class="sim-warning"><strong>SIMULATED FIXTURE</strong> — This response is scripted. It was not executed against the model or production.</div>
+          <p class="sim-desc">${escapeHtml(scenario.description || "")}</p>
+          <div class="sim-meta"><span class="method">${escapeHtml(scenario.method || "GET")}</span><span class="path">${escapeHtml(scenario.path || "—")}</span><span class="pill">Expected status ${escapeHtml(shown.status_code ?? "—")}</span></div>
+          <div class="code-label">Request headers</div><pre>${escapeHtml(safeJson(requestHeaders))}</pre>
+          <div class="code-label">Request body</div><pre>${escapeHtml(safeJson(requestBody))}</pre>
+          ${simulated ? `<div class="code-label">Returned response headers</div><pre>${escapeHtml(safeJson(responseHeaders))}</pre><div class="code-label">Returned response JSON</div><pre>${escapeHtml(safeJson(responseBody))}</pre>` : `<div class="code-label">Fixture response preview</div><pre>${escapeHtml(safeJson(responseBody))}</pre>`}
+          <div class="sim-explanation">${escapeHtml(scenario.note || "Scripted fixture for API behavior exploration.")}</div>
+          <button class="btn${simulated ? "" : " primary"}" type="button" id="simulate-btn" ${pending ? "disabled" : ""} style="margin-top:15px">${pending ? "Simulating fixture…" : (simulated ? "Run simulation again" : "Simulate this scenario")}</button>`;
+        $("simulate-btn").addEventListener("click", () => simulateScenario(scenario));
+      }
+      async function simulateScenario(scenario) {
+        renderScenarioDetail(scenario, null, true);
+        try {
+          const { response, data } = await requestJson(routes.simulate, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario_id: scenario.id }) });
+          if (!response.ok) throw new Error(data.detail || `Simulation failed (${response.status})`);
+          renderScenarioDetail(scenario, data, false);
+          setAnnounce(`Simulation complete for ${scenario.title}. This was a scripted fixture, not a model request.`);
+        } catch (error) {
+          $("scenario-detail").insertAdjacentHTML("beforeend", `<div class="error-box" style="margin-top:12px"><strong>Fixture simulation unavailable</strong>${escapeHtml(error.message)}. Retry; no model request was made.</div>`);
+          $("scenario-detail").querySelector("#simulate-btn")?.removeAttribute("disabled");
+        }
+      }
+      function openFilePicker() { $("image-file").click(); }
+      function setImage(file, fromSample = false) {
+        const error = $("image-error");
+        error.textContent = "";
+        if (!file) return;
+        if (!fromSample && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          error.textContent = "Choose a JPEG, PNG, or WebP image.";
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          error.textContent = "Choose an image smaller than 5 MB.";
+          return;
+        }
+        if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+        const reader = new FileReader();
+        reader.onerror = () => { error.textContent = "The selected file could not be read. Try another image."; };
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const comma = result.indexOf(",");
+          if (comma < 0) { error.textContent = "Could not encode this image."; return; }
+          state.imageBase64 = result.slice(comma + 1);
+          state.imageName = file.name || "Generated sample";
+          state.imageUrl = URL.createObjectURL(file);
+          $("image-preview").src = state.imageUrl;
+          $("image-preview").alt = `Preview of ${state.imageName}`;
+          $("image-name").textContent = state.imageName;
+          $("image-size").textContent = formatBytes(file.size);
+          $("preview-wrap").hidden = false;
+          $("drop-empty").hidden = true;
+          $("dropzone").classList.add("has-image");
+          $("clear-image").disabled = false;
+          $("classify-btn").disabled = false;
+          $("batch-btn").disabled = false;
+          $("result-content").innerHTML = `<div class="result-empty"><span class="empty-symbol">IMAGE READY</span><strong>Ready for a real request</strong><span>Your file is encoded locally. It is sent only when you run inference or a batch.</span></div>`;
+          $("response-badge").textContent = "Ready";
+          setAnnounce(`${state.imageName} ready to classify.`);
+        };
+        reader.readAsDataURL(file);
+      }
+      function clearImage() {
+        if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+        state.imageUrl = "";
+        state.imageBase64 = "";
+        state.imageName = "";
+        $("image-file").value = "";
+        $("preview-wrap").hidden = true;
+        $("drop-empty").hidden = false;
+        $("dropzone").classList.remove("has-image");
+        $("clear-image").disabled = true;
+        $("classify-btn").disabled = true;
+        $("batch-btn").disabled = true;
+        $("image-error").textContent = "";
+      }
+      function generateSample() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512; canvas.height = 384;
+        const ctx = canvas.getContext("2d");
+        const gradient = ctx.createLinearGradient(0, 0, 512, 384);
+        gradient.addColorStop(0, "#c6d9bf"); gradient.addColorStop(.52, "#73938d"); gradient.addColorStop(1, "#31494d");
+        ctx.fillStyle = gradient; ctx.fillRect(0, 0, 512, 384);
+        ctx.fillStyle = "rgba(230,239,211,.72)";
+        ctx.beginPath(); ctx.arc(386, 82, 48, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#243b3d"; ctx.beginPath(); ctx.moveTo(0, 278); ctx.quadraticCurveTo(145, 190, 265, 276); ctx.quadraticCurveTo(398, 332, 512, 227); ctx.lineTo(512,384); ctx.lineTo(0,384); ctx.fill();
+        ctx.fillStyle = "#172c30"; ctx.beginPath(); ctx.moveTo(115, 287); ctx.lineTo(184, 147); ctx.lineTo(256, 287); ctx.fill();
+        ctx.fillStyle = "#809d91"; ctx.beginPath(); ctx.moveTo(172, 270); ctx.lineTo(184, 147); ctx.lineTo(224, 263); ctx.fill();
+        ctx.fillStyle = "#102226"; ctx.fillRect(0, 321, 512, 63);
+        ctx.fillStyle = "rgba(218,235,219,.9)"; ctx.font = "500 12px monospace"; ctx.fillText("INFERENCE LAB · LOCAL SAMPLE", 18, 352);
+        canvas.toBlob((blob) => { if (blob) setImage(new File([blob], "inference-lab-sample.jpg", { type: "image/jpeg" }), true); }, "image/jpeg", .91);
+      }
+      function renderClassifyError(status, data, headers) {
+        const detail = typeof data.detail === "string" ? data.detail : safeJson(data);
+        const headerMarkup = ["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Tier", "X-Request-ID", "Retry-After"].map((name) => {
+          const value = headers.get(name);
+          return value === null ? "" : `<div><b>${escapeHtml(name)}:</b> ${escapeHtml(value)}</div>`;
+        }).join("");
+        $("response-badge").textContent = `${status} · Error`;
+        $("response-badge").className = "pill";
+        $("result-content").innerHTML = `<div class="error-box"><strong>Request failed · HTTP ${escapeHtml(status)}</strong>${escapeHtml(detail)}</div>${headerMarkup ? `<div class="header-lines" style="margin-top:12px">${headerMarkup}</div>` : ""}`;
+      }
+      function headersMarkup(headers) {
+        const names = ["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Tier", "X-Request-ID", "Content-Type"];
+        return names.map((name) => {
+          const value = headers.get(name);
+          return value === null ? "" : `<div><b>${escapeHtml(name)}:</b> ${escapeHtml(value)}</div>`;
+        }).join("") || "<div>No response metadata headers were exposed.</div>";
+      }
+      async function runClassify() {
+        if (!state.imageBase64 || state.busyClassify) return;
+        state.busyClassify = true;
+        const button = $("classify-btn");
+        setButtonBusy(button, true, "Sending request…");
+        $("batch-btn").disabled = true;
+        $("response-badge").textContent = "In flight";
+        $("response-badge").className = "pill";
+        $("result-content").innerHTML = `<div class="result-empty busy"><span class="empty-symbol">POST /v1/classify</span><strong>Waiting for model response</strong><span>The API is decoding the image and running inference.</span></div>`;
+        const started = performance.now();
+        try {
+          const { response, data } = await requestJson(routes.classify, { method: "POST", headers: { "Content-Type": "application/json", "X-API-Key": state.status?.api_key || "demo-starter-key" }, body: JSON.stringify({ image_base64: state.imageBase64 }) });
+          const elapsed = performance.now() - started;
+          if (!response.ok) { renderClassifyError(response.status, data, response.headers); return; }
+          const predictions = Array.isArray(data.predictions) ? data.predictions : [];
+          $("response-badge").textContent = `${response.status} · Success`;
+          $("response-badge").className = "pill";
+          $("result-content").innerHTML = `<div class="result-topline"><div class="result-status"><i class="dot live"></i>Classification complete</div><span class="latency">API ${escapeHtml(formatNumber(data.processing_ms, 2))} ms · round trip ${escapeHtml(formatNumber(elapsed, 0))} ms</span></div>
+            <div class="prediction-list">${predictions.length ? predictions.map((prediction) => {
+              const score = Math.max(0, Math.min(1, Number(prediction.score) || 0));
+              return `<div class="prediction"><span class="prediction-name" title="${escapeHtml(prediction.label)}">${escapeHtml(prediction.label)}</span><span class="meter"><span style="width:${(score * 100).toFixed(2)}%"></span></span><span class="prediction-score">${(score * 100).toFixed(1)}%</span></div>`;
+            }).join("") : `<div class="empty-inline">The API returned no predictions.</div>`}</div>
+            <div class="result-meta"><div class="meta-box"><label>MODEL</label><code>${escapeHtml(data.model || "—")}</code></div><div class="meta-box"><label>DEVICE</label><code>${escapeHtml(data.device || "—")}</code></div><div class="meta-box"><label>PROCESSING TIME</label><code>${escapeHtml(formatNumber(data.processing_ms, 2))} ms</code></div><div class="meta-box"><label>ROUND TRIP</label><code>${escapeHtml(formatNumber(elapsed, 0))} ms</code></div></div>
+            <div class="headers-list"><button class="headers-toggle" id="toggle-request-headers" type="button" aria-expanded="false">Show request headers</button><div class="header-lines" id="request-headers" hidden><div><b>Content-Type:</b> application/json</div><div><b>X-API-Key:</b> ${escapeHtml(state.status?.api_key || "demo-starter-key")} <span style="color:var(--dim)">(demo-only)</span></div></div></div>
+            <div class="headers-list"><button class="headers-toggle" id="toggle-response-headers" type="button" aria-expanded="false">Show response headers</button><div class="header-lines" id="response-headers" hidden>${headersMarkup(response.headers)}</div></div>`;
+          $("toggle-request-headers").addEventListener("click", (event) => {
+            const box = $("request-headers");
+            const expanded = box.hidden;
+            box.hidden = !expanded;
+            event.currentTarget.setAttribute("aria-expanded", String(expanded));
+            event.currentTarget.textContent = expanded ? "Hide request headers" : "Show request headers";
+          });
+          $("toggle-response-headers").addEventListener("click", (event) => {
+            const box = $("response-headers");
+            const expanded = box.hidden;
+            box.hidden = !expanded;
+            event.currentTarget.setAttribute("aria-expanded", String(expanded));
+            event.currentTarget.textContent = expanded ? "Hide response headers" : "Show response headers";
+          });
+          setAnnounce(`Inference succeeded. Top prediction ${predictions[0]?.label || "not available"}.`);
+        } catch (error) {
+          $("response-badge").textContent = "Network error";
+          $("result-content").innerHTML = `<div class="error-box"><strong>Could not reach the API</strong>${escapeHtml(error.message)}. Check that the service is available, then try again.</div>`;
+        } finally {
+          state.busyClassify = false;
+          setButtonBusy(button, false);
+          $("batch-btn").disabled = !state.imageBase64 || state.busyBatch;
+        }
+      }
+      async function fetchMetricsSnapshot() {
+        const { response, data } = await requestJson(routes.metrics);
+        if (!response.ok) throw new Error(data.detail || `Metrics request failed (${response.status})`);
+        return data;
+      }
+      async function runBatch() {
+        if (!state.imageBase64 || state.busyBatch) return;
+        state.busyBatch = true;
+        const count = Number($("batch-count").value);
+        const button = $("batch-btn");
+        setButtonBusy(button, true, `Sending ${count} requests…`);
+        $("classify-btn").disabled = true;
+        $("batch-results").innerHTML = Array.from({ length: count }, (_, index) => `<div class="batch-item" id="batch-item-${index}"><div class="batch-item-head"><span>Request ${String(index + 1).padStart(2, "0")}</span><span class="busy">Waiting</span></div><div class="batch-item-body">Queued for submission</div></div>`).join("");
+        $("batch-summary").textContent = "Capturing counters, then sending requests concurrently…";
+        $("batch-count-result").textContent = `0 / ${count}`;
+        $("metrics-before").innerHTML = "<span>Reading snapshot…</span>";
+        $("metrics-after").innerHTML = "<span>Waiting for burst…</span>";
+        let before = null;
+        try {
+          try {
+            before = await fetchMetricsSnapshot();
+            $("metrics-before").innerHTML = snapshotMarkup(before);
+          } catch (error) {
+            $("metrics-before").innerHTML = `<span class="error-inline" style="padding:0">Unavailable: ${escapeHtml(error.message)}</span>`;
+          }
+          const start = performance.now();
+          const jobs = Array.from({ length: count }, (_, index) => (async () => {
+            const item = $(`batch-item-${index}`);
+            const localStart = performance.now();
+            try {
+              const { response, data } = await requestJson(routes.classify, { method: "POST", headers: { "Content-Type": "application/json", "X-API-Key": state.status?.api_key || "demo-starter-key" }, body: JSON.stringify({ image_base64: state.imageBase64 }) });
+              const duration = performance.now() - localStart;
+              if (!response.ok) {
+                const detail = typeof data.detail === "string" ? data.detail : safeJson(data);
+                item.innerHTML = `<div class="batch-item-head"><span>Request ${String(index + 1).padStart(2, "0")}</span><span class="bad">HTTP ${response.status}</span></div><div class="batch-item-body">${escapeHtml(detail)}<div class="subtle">${escapeHtml(formatNumber(duration, 0))} ms · remaining ${escapeHtml(response.headers.get("X-RateLimit-Remaining") || "—")}</div></div>`;
+                return { ok: false, status: response.status };
+              }
+              const top = data.predictions?.[0];
+              item.innerHTML = `<div class="batch-item-head"><span>Request ${String(index + 1).padStart(2, "0")}</span><span class="ok">HTTP ${response.status}</span></div><div class="batch-item-body">${escapeHtml(top?.label || "No prediction")}<div class="subtle">${top ? `${(Number(top.score) * 100).toFixed(1)}% · ` : ""}${escapeHtml(formatNumber(data.processing_ms, 2))} ms processing · remaining ${escapeHtml(response.headers.get("X-RateLimit-Remaining") || "—")}</div></div>`;
+              return { ok: true, status: response.status };
+            } catch (error) {
+              item.innerHTML = `<div class="batch-item-head"><span>Request ${String(index + 1).padStart(2, "0")}</span><span class="bad">Network error</span></div><div class="batch-item-body">${escapeHtml(error.message)}</div>`;
+              return { ok: false, status: "network" };
+            }
+          })());
+          const outcomes = await Promise.all(jobs);
+          const duration = performance.now() - start;
+          const successes = outcomes.filter((outcome) => outcome.ok).length;
+          const failures = outcomes.length - successes;
+          $("batch-summary").textContent = `${successes} succeeded · ${failures} failed · ${formatNumber(duration, 0)} ms total burst`;
+          $("batch-count-result").textContent = `${successes} / ${count} OK`;
+          try {
+            const after = await fetchMetricsSnapshot();
+            $("metrics-after").innerHTML = snapshotMarkup(after);
+            renderMetrics(after);
+          } catch (error) {
+            $("metrics-after").innerHTML = `<span class="error-inline" style="padding:0">Unavailable: ${escapeHtml(error.message)}</span>`;
+          }
+          setAnnounce(`Burst complete: ${successes} succeeded and ${failures} failed.`);
+        } finally {
+          state.busyBatch = false;
+          setButtonBusy(button, false);
+          $("classify-btn").disabled = !state.imageBase64 || state.busyClassify;
+        }
+      }
+      async function copyKey() {
+        const key = state.status?.api_key;
+        if (!key) return;
+        try {
+          await navigator.clipboard.writeText(key);
+          $("copy-key").textContent = "Copied";
+          setTimeout(() => { $("copy-key").textContent = "Copy"; }, 1500);
+          setAnnounce("Demo API key copied to clipboard.");
+        } catch (_) {
+          const range = document.createRange();
+          range.selectNodeContents($("demo-key"));
+          const selection = window.getSelection();
+          selection.removeAllRanges(); selection.addRange(range);
+          $("copy-key").textContent = "Select key";
+          setTimeout(() => { $("copy-key").textContent = "Copy"; selection.removeAllRanges(); }, 1600);
+        }
+      }
+      async function copyCurlTemplate() {
+        const key = state.status?.api_key;
+        if (!key) return;
+        const command = `curl -X POST "$API_URL/v1/classify" \\\n  -H "X-API-Key: ${key}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"image_base64":"<base64-image>"}'`;
+        try {
+          await navigator.clipboard.writeText(command);
+          $("copy-curl").textContent = "Copied";
+          setTimeout(() => { $("copy-curl").textContent = "Copy cURL template"; }, 1500);
+          setAnnounce("cURL template copied. Replace the image placeholder before running it.");
+        } catch (error) {
+          $("copy-curl").textContent = "Clipboard unavailable";
+          setTimeout(() => { $("copy-curl").textContent = "Copy cURL template"; }, 1800);
+        }
+      }
+      const dropzone = $("dropzone");
+      dropzone.addEventListener("click", (event) => { if (!event.target.closest("button")) openFilePicker(); });
+      dropzone.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openFilePicker(); } });
+      $("image-file").addEventListener("change", (event) => setImage(event.target.files?.[0]));
+      ["dragenter", "dragover"].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.add("dragover"); }));
+      ["dragleave", "drop"].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.remove("dragover"); }));
+      dropzone.addEventListener("drop", (event) => setImage(event.dataTransfer.files?.[0]));
+      $("sample-btn").addEventListener("click", generateSample);
+      $("clear-image").addEventListener("click", clearImage);
+      $("classify-btn").addEventListener("click", runClassify);
+      $("batch-btn").addEventListener("click", runBatch);
+      $("copy-key").addEventListener("click", copyKey);
+      $("copy-curl").addEventListener("click", copyCurlTemplate);
+      $("reload-fixtures").addEventListener("click", loadFixtures);
+      $("sample-metric").addEventListener("change", drawSampleChart);
+      $("refresh-health").addEventListener("click", loadHealth);
+      $("refresh-metrics").addEventListener("click", () => loadMetrics({ button: "refresh-metrics" }));
+      loadStatus();
+      loadFixtures();
+      loadHealth();
+      loadMetrics();
+    })();
+  </script>
+</body>
+</html>
