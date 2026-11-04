@@ -1,0 +1,1 @@
+- [Python publish builds](python-publish-build.md) — use the locked uv workflow targeting `.pythonlibs`; do not assume deployment Python provides `pip`.

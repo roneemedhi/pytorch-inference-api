@@ -15,10 +15,11 @@ run = "DEMO_MODE=true python -m uvicorn inference_api.main:app --app-dir artifac
 [services.production]
 
 [services.production.build]
-args = ["python", "-m", "pip", "install", "--no-cache-dir", "-r", "artifacts/api-server/requirements.txt"]
+args = ["uv", "sync", "--no-install-project", "--no-dev", "--locked", "--inexact"]
 
 [services.production.build.env]
 NODE_ENV = "production"
+UV_PROJECT_ENVIRONMENT = ".pythonlibs"
 
 [services.production.run]
 # we don't run through pnpm to make startup faster in production
