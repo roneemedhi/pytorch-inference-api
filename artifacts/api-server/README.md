@@ -43,9 +43,10 @@ Metrics keep bounded in-process latency samples and expose aggregate counters, p
 
 ## Local development and tests
 
-Install `requirements.txt`, then run:
+From the repository root, sync the checked-in Python lockfile into the shared Replit package environment, then run:
 
 ```sh
+UV_PROJECT_ENVIRONMENT=.pythonlibs uv sync --locked --inexact
 uvicorn inference_api.main:app --app-dir artifacts/api-server --host 0.0.0.0 --port 8000
 ```
 
