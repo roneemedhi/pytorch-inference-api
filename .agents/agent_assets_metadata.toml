@@ -1,0 +1,58 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "9VmzxfEc9d4sc09nEW-nt"
+uri = "file://.local/outputs/Inference-Lab-12-Slide-Overview.pptx"
+type = "slides"
+title = "Inference Lab Overview (PPTX)"
+description = "Updated 12-slide technical overview of the Inference Lab image inference API. 12 slides."
+logical_id = "06f43497-40e2-4115-9f26-b56bd2f2b8b6"
+content_hash = "sha256:cb6b819daa90d5e6a06fd42120f77aefc091644f16764d9aea190a8048fdcc4a"
+size = 1921607
+mtime_ms = 1794825111225
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41bc231a-6a8d-4c05-9632-a6bf5e191900/06f43497-40e2-4115-9f26-b56bd2f2b8b6/4770fddc-b230-4cc3-81ce-7a2fac1409fe"
+storage_version_token = "1794825113534821"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+[[outputs]]
+id = "yJdAJAPyZQrGh-UBmwvWv"
+uri = "file://.local/outputs/Inference-Lab-12-Slide-Overview.pdf"
+type = "pdf"
+title = "Inference Lab Overview (PDF)"
+description = "Updated 12-slide technical overview of the Inference Lab image inference API. 12 slides."
+logical_id = "9c4e1804-dbfa-42ec-b47d-9330f4c85ee1"
+content_hash = "sha256:85f0d540f11c8c86775f93b816ccaf6c565b1575322125ee5e43cdda5e2f6617"
+size = 444802
+mtime_ms = 1794825112761
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41bc231a-6a8d-4c05-9632-a6bf5e191900/9c4e1804-dbfa-42ec-b47d-9330f4c85ee1/531f0279-f3e1-4a78-af20-9055002beb24"
+storage_version_token = "1794825114117620"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "noND9IxIXZXzihqqpv-4k"
+uri = "file://.local/outputs/inference-lab-film.mp4"
+type = "video"
+title = "Inference Lab Film (MP4)"
+description = "25-second H.264 MP4 at 1920×1080 with AAC audio."
+logical_id = "d091a00f-b77f-4f9c-8579-707ea6584f71"
+content_hash = "sha256:63312908ace31d22b4a64a58d4da6bcda6c170d5cc68998d6815e01eabc10fa1"
+size = 3430980
+mtime_ms = 1794825188178
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41bc231a-6a8d-4c05-9632-a6bf5e191900/d091a00f-b77f-4f9c-8579-707ea6584f71/1f05c819-6433-4467-9d43-20862d829656"
+storage_version_token = "1794825271932098"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "vBasG88S27mtPhRyv8wUs"
+uri = "file://.local/outputs/inference-lab-api-source.zip"
+type = "unspecified"
+title = "Inference Lab API Source (ZIP)"
+description = "FastAPI/PyTorch source and tests with the project lockfile; excludes dependencies, caches, and build output."
+logical_id = "28278839-4987-4f40-b17d-ee4d84680c7d"
+content_hash = "sha256:43888f968a71c79f07c90cc9f0ad80b8d61ebe89ae8db7a6fd0974424f891670"
+size = 122271
+mtime_ms = 1794824852773
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41bc231a-6a8d-4c05-9632-a6bf5e191900/28278839-4987-4f40-b17d-ee4d84680c7d/33ce9a06-e112-44ab-a43c-f1cd2519f376"
+storage_version_token = "1794825272674208"
+content_type = "application/octet-stream"

@@ -16,16 +16,32 @@
     "speakerNotes": ""
   },
   {
-    "id": "86275091-9ad8-47c0-9c51-10ae95345376",
+    "id": "8325c515-a6b4-4f6c-9b6c-020c84f5b091",
     "position": 3,
+    "filepath": "src/pages/slides/ImageSafeguards.tsx",
+    "title": "Image input safeguards",
+    "description": "Payload, format, file-size, and pixel-dimension validation.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "86275091-9ad8-47c0-9c51-10ae95345376",
+    "position": 4,
     "filepath": "src/pages/slides/BoundedBatching.tsx",
     "title": "A bounded path to batched inference",
     "description": "Validation, bounded queue, worker batching, overflow behavior, and flow.",
     "speakerNotes": ""
   },
   {
+    "id": "5b6c0ac7-049b-49f8-b4ea-6bd2530f45dd",
+    "position": 5,
+    "filepath": "src/pages/slides/ResponseErrors.tsx",
+    "title": "Response and error behavior",
+    "description": "Success payload, request metadata, and explicit HTTP failure modes.",
+    "speakerNotes": ""
+  },
+  {
     "id": "fa0f8f46-49d1-46ef-95ac-63ab14959323",
-    "position": 4,
+    "position": 6,
     "filepath": "src/pages/slides/EfficientTensor.tsx",
     "title": "Efficient tensor inference",
     "description": "Preprocessing, batching, inference mode, and device selection.",
@@ -33,7 +49,7 @@
   },
   {
     "id": "db7fce4a-fc02-4e68-860f-44bec63c9240",
-    "position": 5,
+    "position": 7,
     "filepath": "src/pages/slides/AccessTiers.tsx",
     "title": "Access tiers, with a clear demo boundary",
     "description": "Default access tiers and the distinction between protected production and public demo.",
@@ -41,7 +57,7 @@
   },
   {
     "id": "6715b1fb-9196-4bf6-88f1-5c4b4e8e79a1",
-    "position": 6,
+    "position": 8,
     "filepath": "src/pages/slides/Playground.tsx",
     "title": "A playground with live and simulated paths",
     "description": "Live inference, concurrent requests, scripted scenarios, and seeded history.",
@@ -49,15 +65,31 @@
   },
   {
     "id": "ca6bb62c-4c93-44e1-87e6-dff117ce4ed6",
-    "position": 7,
+    "position": 9,
     "filepath": "src/pages/slides/Operations.tsx",
     "title": "Operations beyond model accuracy",
     "description": "Health routes, metrics endpoints, tracked signals, and process-local scope.",
     "speakerNotes": ""
   },
   {
+    "id": "7d73976a-f33a-413d-8e31-179b62f41a18",
+    "position": 10,
+    "filepath": "src/pages/slides/RunOnReplit.tsx",
+    "title": "Run it in the Replit Python environment",
+    "description": "Locked dependency sync, Uvicorn startup, managed port, and model download prerequisites.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "48e8344f-ec6b-41c2-b504-67f6e93157b1",
+    "position": 11,
+    "filepath": "src/pages/slides/ProductionReadiness.tsx",
+    "title": "Production readiness requires hardening",
+    "description": "Protected credentials, fail-closed dependencies, and centralized observability.",
+    "speakerNotes": ""
+  },
+  {
     "id": "ed31bb55-a747-4e5b-a86a-bf143b9cd5d3",
-    "position": 8,
+    "position": 12,
     "filepath": "src/pages/slides/Close.tsx",
     "title": "Demo now. Protected service next.",
     "description": "Current release mode, demo behavior, production requirements, and next hardening step.",
