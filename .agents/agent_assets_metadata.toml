@@ -56,3 +56,15 @@ mtime_ms = 1794824852773
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41bc231a-6a8d-4c05-9632-a6bf5e191900/28278839-4987-4f40-b17d-ee4d84680c7d/33ce9a06-e112-44ab-a43c-f1cd2519f376"
 storage_version_token = "1794825272674208"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "D7H4HvmgWd-wLMSamG8Ka"
+uri = "file://.local/outputs/Inference-Lab---Technical-Overview.pdf"
+type = "pdf"
+title = "Inference Lab — Technical Overview.pdf"
+
+[[outputs]]
+id = "8X4XJiesoF0BO3jsaxM2p"
+uri = "file://.local/outputs/Inference-Lab---Technical-Overview.pptx"
+type = "slides"
+title = "Inference Lab — Technical Overview.pptx"
