@@ -1,1 +1,2 @@
 - [Python publish builds](python-publish-build.md) — use the locked uv workflow targeting `.pythonlibs`; do not assume deployment Python provides `pip`.
+- [Hugging Face Gradio Spaces](huggingface-gradio-spaces.md) — keep Gradio's Starlette range compatible with the API and avoid global PyTorch index spillover.

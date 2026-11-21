@@ -4,6 +4,9 @@ import os
 import sys
 from pathlib import Path
 
+# This service does not need Gradio telemetry.
+os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+
 import gradio as gr
 import uvicorn
 
@@ -22,7 +25,7 @@ os.environ.setdefault("DEMO_MODE", "true")
 from inference_api.main import app as fastapi_app  # noqa: E402
 
 
-with gr.Blocks(title="PyTorch Inference API") as demo:
+with gr.Blocks(title="PyTorch Inference API", analytics_enabled=False) as demo:
     gr.Markdown(
         """
         # PyTorch Inference API

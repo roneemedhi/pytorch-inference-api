@@ -16,7 +16,7 @@ This repository contains the FastAPI/PyTorch image-inference service and its dem
 
 ## Deploy as a free Gradio Space
 
-Create a Space using the **Gradio** SDK and select **CPU Basic** hardware. The Space metadata pins Gradio 6.32.0 and Python 3.13. Root [`app.py`](app.py) imports the existing FastAPI app from [`artifacts/api-server`](artifacts/api-server), mounts a small Gradio host at `/gradio`, and starts Uvicorn on `0.0.0.0:7860`. Existing FastAPI routes stay at the root, including `/demo`, `/v1/classify`, `/health/ready`, `/metrics`, and `/docs`.
+Create a Space using the **Gradio** SDK and select **CPU Basic** hardware. The Space metadata pins Gradio 6.32.0 and Python 3.13. Root [`app.py`](app.py) imports the existing FastAPI app from [`artifacts/api-server`](artifacts/api-server), mounts a small Gradio host at `/gradio`, disables Gradio telemetry, and starts Uvicorn on `0.0.0.0:7860`. Existing FastAPI routes stay at the root, including `/demo`, `/v1/classify`, `/health/ready`, `/metrics`, and `/docs`.
 
 Root [`requirements.txt`](requirements.txt) is a fully pinned Python 3.13 deployment lock, including CPU-only PyTorch and torchvision wheels. [`requirements.in`](requirements.in) records the direct dependencies used to regenerate it. The public demo starts without credentials; ResNet-18 weights are downloaded at startup, so the Space needs outbound network access and enough memory and disk. The root Dockerfile remains available for hosts that require a container, but the Hugging Face Space uses the Gradio SDK.
 

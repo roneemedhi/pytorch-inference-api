@@ -1,6 +1,6 @@
 # Direct runtime dependencies for the Python 3.13 x86_64 CPU Gradio Space.
 # Regenerate the fully pinned requirements.txt with:
-# uv pip compile requirements.in --python-version 3.13 --emit-index-url --output-file /tmp/requirements.txt
+# uv pip compile requirements.in --python-version 3.13 --emit-index-url --resolution highest --upgrade --output-file /tmp/requirements.txt
 fastapi==0.165.0
 gradio==6.32.0
 pillow==13.0.0
