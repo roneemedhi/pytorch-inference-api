@@ -53,11 +53,11 @@ Set `DEMO_MODE=true` to enable the public demo. Open `/demo` to run real ResNet-
 
 This public release is a demo, not a protected paid API. For a protected production release, set `DEMO_MODE=false` and configure the secrets below; without them, inference remains fail-closed.
 
-**Release caution:** This standalone lock follows the existing Pillow 12.x version bounds, including the pending Pillow security update. I left that dependency unchanged and did not publish or deploy this source. Update and validate Pillow in this API-only project before putting the service into production; that will not change the Replit deployment.
+The standalone API lock uses Pillow 13 and pytest 9. The Replit workspace lock remains unchanged; no deployment was updated or published.
 
 ## Secrets for protected production
 
-These are not required for the current public demo. Add them in **Tools → Secrets** before switching to protected production:
+These are not required for the current public demo. Configure them in your host’s secret manager (in Replit, **Tools → Secrets**) before switching to protected production:
 
 - `REDIS_URL` — private Redis connection URL. Use TLS (`rediss://`) when the Redis provider requires it.
 - `API_KEYS_JSON` — JSON object mapping long, randomly generated API keys to `starter`, `pro`, or `enterprise`. Example structure: `{"<random-key>":"starter"}`. Do not commit real keys.
