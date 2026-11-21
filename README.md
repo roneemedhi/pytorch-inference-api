@@ -1,7 +1,16 @@
+---
+sdk: docker
+app_port: 7860
+---
+
 # PyTorch Inference API
 
-This Replit workspace contains the FastAPI/PyTorch inference service and supporting demo artifacts. The API-only source release is self-contained in [`artifacts/api-server`](artifacts/api-server), including its own Python dependency lock, setup guide, tests, and MIT license.
+This repository contains the FastAPI/PyTorch image-inference service and its demo, film, and overview artifacts. The API service is self-contained in [`artifacts/api-server`](artifacts/api-server), including a locked Python environment, tests, setup guide, and API MIT license.
 
-To prepare a GitHub repository for the **API only**, publish the contents of `artifacts/api-server` as the repository root. Do not push this workspace root if you want to exclude the slide, film, mockup, and shared frontend projects.
+## Deploy as a Hugging Face Space
 
-The currently hosted demo is at <https://py-torch-inference-api.replit.app/demo>. Its availability is separate from the source repository; unpublishing the Replit deployment takes that hosted endpoint offline.
+Create a Space using the **Docker** SDK and push this repository. The root [`Dockerfile`](Dockerfile) installs only the API package and starts it on `0.0.0.0:7860`, the port declared in this Space metadata. The public demo starts without credentials; ResNet-18 weights are downloaded at startup, so the Space needs outbound network access and enough memory and disk.
+
+The standalone API setup, protected-production configuration, limits, routes, and tests are documented in [`artifacts/api-server/README.md`](artifacts/api-server/README.md). The browser playground uses same-origin API routes; if a static hosting environment does not provide the API, it automatically runs its local simulation.
+
+The currently hosted Replit demo at <https://py-torch-inference-api.replit.app/demo> is separate from this repository. Unpublishing the Replit deployment takes that hosted endpoint offline.

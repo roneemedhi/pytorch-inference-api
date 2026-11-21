@@ -65,6 +65,8 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    // The editor eagerly loads its slide modules to preserve workspace export behavior.
+    chunkSizeWarningLimit: 1200,
   },
   server: {
     port,

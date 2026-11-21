@@ -44,17 +44,6 @@ type Classification = {
 
 const API_KEY = 'demo-starter-key';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-const apiRoot = (() => {
-  const url = new URL(
-    import.meta.env.VITE_INFERENCE_API_URL || 'https://py-torch-inference-api.replit.app/demo',
-    window.location.href,
-  );
-  url.search = '';
-  url.hash = '';
-  const path = url.pathname.replace(/\/+$/, '');
-  if (path.endsWith('/demo')) url.pathname = path.slice(0, -'/demo'.length) || '/';
-  return url.toString().replace(/\/+$/, '');
-})();
 
 function isObject(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -64,7 +53,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<{ resp
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 2500);
   try {
-    const response = await fetch(`${apiRoot}${path}`, {
+    const response = await fetch(path, {
       ...init,
       signal: controller.signal,
       cache: 'no-store',

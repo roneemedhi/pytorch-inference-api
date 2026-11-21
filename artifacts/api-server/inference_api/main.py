@@ -78,7 +78,7 @@ def create_app() -> FastAPI:
                 await redis.aclose()
         else:
             if settings.demo_mode:
-                logger.warning("DEMO_MODE is enabled; using process-local demo rate limits.")
+                logger.info("DEMO_MODE is enabled; using process-local demo rate limits.")
             else:
                 logger.error("REDIS_URL is not configured; protected inference will fail closed.")
 

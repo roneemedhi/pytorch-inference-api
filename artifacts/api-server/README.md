@@ -6,6 +6,8 @@ FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, 
 
 This directory is self-contained and can be published as the root of an API-only repository. It includes its own `pyproject.toml`, `uv.lock`, tests, MIT license, and third-party notices.
 
+For a Hugging Face Docker Space, the workspace-root `Dockerfile` is configured to build only this API package and listen on port `7860`. The root README declares the Docker SDK and app port expected by Spaces.
+
 Requirements: Python 3.13 or newer, [uv](https://docs.astral.sh/uv/), and network access to download the pretrained model weights on first startup.
 
 From this directory, install the locked dependencies and start the service in public demo mode:

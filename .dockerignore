@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!artifacts
+!artifacts/api-server
+!artifacts/api-server/pyproject.toml
+!artifacts/api-server/uv.lock
+!artifacts/api-server/inference_api
+!artifacts/api-server/inference_api/**
