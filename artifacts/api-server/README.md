@@ -2,35 +2,36 @@
 
 FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, an asynchronous bounded batching queue, Redis-backed limits for protected production, and process-local limits for the public demo.
 
-## Run locally
+## Standalone source release
 
-From the repository root, install the locked Python dependencies and start the service in public demo mode:
+This directory is self-contained and can be published as the root of an API-only repository. It includes its own `pyproject.toml`, `uv.lock`, tests, MIT license, and third-party notices.
 
-```sh
-uv sync --locked
-DEMO_MODE=true uv run uvicorn inference_api.main:app \
-  --app-dir artifacts/api-server \
-  --host 0.0.0.0 \
-  --port 8000
-```
+Requirements: Python 3.13 or newer, [uv](https://docs.astral.sh/uv/), and network access to download the pretrained model weights on first startup.
 
-The service listens on port 8000 in this local example. The first start downloads pretrained ResNet-18 weights; allow outbound access and enough disk and memory for PyTorch and the weights.
-
-Run the API tests from the repository root:
+From this directory, install the locked dependencies and start the service in public demo mode:
 
 ```sh
-uv run pytest artifacts/api-server/tests
+uv sync --locked --all-groups
+DEMO_MODE=true uv run --all-groups uvicorn inference_api.main:app --host 0.0.0.0 --port 8000
 ```
 
-## Run on Replit
+Then open <http://localhost:8000/demo> or check <http://localhost:8000/health/ready>. The first model load downloads pretrained ResNet-18 weights; allow outbound access and enough disk and memory for PyTorch and the weights. The lock selects CPU-only PyTorch wheels on Linux. For CUDA deployments, configure the matching PyTorch CUDA package index for your hardware and regenerate the lockfile. CUDA is selected if the installed PyTorch build and hardware support it; otherwise inference uses CPU.
 
-Replit provides the Python runtime and managed `PORT`. If you need to sync dependencies manually, target the shared Replit package environment and keep it inexact so unrelated workspace packages are left alone:
+Run tests from this directory:
+
+```sh
+uv run --all-groups python -m pytest -q
+```
+
+## Run in the full Replit workspace
+
+The full Replit workspace continues to use the root Python lockfile. If you need to sync dependencies manually, run this from the workspace root; it targets the shared Replit package environment and leaves unrelated packages intact:
 
 ```sh
 UV_PROJECT_ENVIRONMENT=.pythonlibs uv sync --locked --inexact
 ```
 
-The configured API workflow starts the service with `DEMO_MODE=true` and binds to `0.0.0.0:$PORT`.
+The configured API workflow starts the service with `DEMO_MODE=true` and binds to `0.0.0.0:$PORT`. The standalone API folder’s lockfile is for a GitHub clone, not the Replit workflow.
 
 The API exposes routes at the root:
 
@@ -51,6 +52,8 @@ CPU is selected by default; CUDA is used automatically when it is available.
 Set `DEMO_MODE=true` to enable the public demo. Open `/demo` to run real ResNet-18 classifications, send concurrent batches, inspect live health and metrics, and explore clearly labeled scripted outcomes for invalid keys, tier limits, queue pressure, and dependency failures. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between autoscale instances. Fixture responses and seeded traffic history are illustrative only. Anyone who can reach the public app can use the demo key and consume inference capacity.
 
 This public release is a demo, not a protected paid API. For a protected production release, set `DEMO_MODE=false` and configure the secrets below; without them, inference remains fail-closed.
+
+**Release caution:** This standalone lock follows the existing Pillow 12.x version bounds, including the pending Pillow security update. I left that dependency unchanged and did not publish or deploy this source. Update and validate Pillow in this API-only project before putting the service into production; that will not change the Replit deployment.
 
 ## Secrets for protected production
 
