@@ -12,7 +12,7 @@
  * check" if this file has been hand-edited and needs repair.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { slides } from '@/slideLoader';
 import type { Action } from '@/.sdm/core/schema';
 import {
@@ -20,6 +20,8 @@ import {
   isSdmEditingActive,
 } from '@/.sdm/editingState';
 import { useLocation } from 'wouter';
+
+const DemoPage = lazy(() => import('@/pages/DemoPage'));
 
 function getSlideIndex(pathname: string): number {
   const match = pathname.match(/^\/slide(\d+)$/);
@@ -298,6 +300,7 @@ export default function App() {
     if (
       location !== '/' &&
       location !== '/allslides' &&
+      location !== '/demo' &&
       getSlideIndex(location) === -1
     ) {
       if (slides.length > 0) {
@@ -377,6 +380,13 @@ export default function App() {
   }, [location, navigate]);
 
   if (location === '/') return <SlideViewer />;
+  if (location === '/demo') {
+    return (
+      <Suspense fallback={<div role="status" aria-live="polite">Loading the interactive demo…</div>}>
+        <DemoPage />
+      </Suspense>
+    );
+  }
   if (location === '/allslides') return <AllSlides />;
   return <SlideEditor />;
 }

@@ -55,3 +55,21 @@ def test_demo_fixture_routes_are_hidden_outside_demo_mode() -> None:
     with TestClient(app) as client:
         assert client.get("/demo/api/fixtures").status_code == 404
         assert client.post("/demo/api/simulate", json={"scenario_id": "success"}).status_code == 404
+
+
+def test_public_demo_api_accepts_static_site_cors_preflight() -> None:
+    app = create_app()
+    client = TestClient(app)
+    response = client.options(
+        "/v1/classify",
+        headers={
+            "Origin": "https://demo.example.pages.dev",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,x-api-key",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "*"
+    assert "POST" in response.headers["access-control-allow-methods"]
+    assert "x-api-key" in response.headers["access-control-allow-headers"].lower()
