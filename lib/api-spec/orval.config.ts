@@ -33,6 +33,9 @@ export default defineConfig({
         fetch: {
           includeHttpResponseReturnType: false,
         },
+        query: {
+          version: 5,
+        },
         mutator: {
           path: path.resolve(apiClientReactSrc, "custom-fetch.ts"),
           name: "customFetch",
@@ -57,10 +60,8 @@ export default defineConfig({
       prettier: true,
       override: {
         zod: {
-          // Orval resolves `auto` from lib/api-spec/package.json, which has no
-          // zod dependency, so orval >= 8.23 falls back to Zod 4 syntax while
-          // the catalog installs zod 3. Pin to match the catalog.
-          version: 3,
+          // Match generated schemas with the workspace's Zod 4 runtime.
+          version: 4,
           coerce: {
             query: ['boolean', 'number', 'string'],
             param: ['boolean', 'number', 'string'],

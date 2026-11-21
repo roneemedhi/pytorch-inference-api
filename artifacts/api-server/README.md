@@ -55,7 +55,7 @@ Set `DEMO_MODE=true` to enable the public demo. Open `/demo` to run real ResNet-
 
 This public release is a demo, not a protected paid API. For a protected production release, set `DEMO_MODE=false` and configure the secrets below; without them, inference remains fail-closed.
 
-The standalone API lock uses Pillow 13 and pytest 9. The Replit workspace lock remains unchanged; no deployment was updated or published.
+The standalone API and root workspace locks both pin Pillow 13.0.0 and pytest 9.2.0. The API tests use Starlette's supported `httpx2` client and run without deprecation warnings. No deployment was published as part of these repository changes.
 
 ## Secrets for protected production
 

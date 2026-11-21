@@ -13,4 +13,6 @@ Create a Space using the **Docker** SDK and push this repository. The root [`Doc
 
 The standalone API setup, protected-production configuration, limits, routes, and tests are documented in [`artifacts/api-server/README.md`](artifacts/api-server/README.md). The browser playground uses same-origin API routes; if a static hosting environment does not provide the API, it automatically runs its local simulation.
 
+The frontend is independently installable and deployable: see [`artifacts/inference-lab-overview/README.md`](artifacts/inference-lab-overview/README.md) for local commands, Cloudflare Pages settings, and the GitHub Pages workflow.
+
 The currently hosted Replit demo at <https://py-torch-inference-api.replit.app/demo> is separate from this repository. Unpublishing the Replit deployment takes that hosted endpoint offline.
