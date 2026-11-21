@@ -21,6 +21,8 @@ __pycache__/
 
 # dependencies
 node_modules
+.venv/
+.pythonlibs/
 
 # IDEs and editors
 /.idea
@@ -58,3 +60,28 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Local data, model weights, and generated exports
+/private-data/
+/user-study-data/
+/data/private/
+*.sqlite
+*.sqlite3
+*.db
+*.pt
+*.pth
+*.ckpt
+*.onnx
+/attached_assets/
+/generated-artifacts/

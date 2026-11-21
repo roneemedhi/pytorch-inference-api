@@ -2,9 +2,37 @@
 
 FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, an asynchronous bounded batching queue, Redis-backed limits for protected production, and process-local limits for the public demo.
 
+## Run locally
+
+From the repository root, install the locked Python dependencies and start the service in public demo mode:
+
+```sh
+uv sync --locked
+DEMO_MODE=true uv run uvicorn inference_api.main:app \
+  --app-dir artifacts/api-server \
+  --host 0.0.0.0 \
+  --port 8000
+```
+
+The service listens on port 8000 in this local example. The first start downloads pretrained ResNet-18 weights; allow outbound access and enough disk and memory for PyTorch and the weights.
+
+Run the API tests from the repository root:
+
+```sh
+uv run pytest artifacts/api-server/tests
+```
+
 ## Run on Replit
 
-The API listens on the managed `PORT` and exposes routes at the root:
+Replit provides the Python runtime and managed `PORT`. If you need to sync dependencies manually, target the shared Replit package environment and keep it inexact so unrelated workspace packages are left alone:
+
+```sh
+UV_PROJECT_ENVIRONMENT=.pythonlibs uv sync --locked --inexact
+```
+
+The configured API workflow starts the service with `DEMO_MODE=true` and binds to `0.0.0.0:$PORT`.
+
+The API exposes routes at the root:
 
 - `GET /health/live` — process liveness; does not require Redis or model weights.
 - `GET /health/ready` — readiness; returns HTTP 503 until the model and the configured rate-limit mode are ready.
@@ -16,11 +44,11 @@ The API listens on the managed `PORT` and exposes routes at the root:
 - `GET /metrics/data` — public metrics JSON used by the dashboard.
 - `GET /docs` — OpenAPI docs.
 
-The first start downloads the pretrained ResNet-18 weights from the PyTorch model host. Allow outbound access and enough disk and memory for PyTorch and the model weights. CPU is selected by default; CUDA is used automatically when it is available.
+CPU is selected by default; CUDA is used automatically when it is available.
 
 ## Interactive demo
 
-The Replit development workflow and the current public demo release enable `DEMO_MODE=true`. Open `/demo` to run real ResNet-18 classifications, send concurrent batches, inspect live health and metrics, and explore clearly labeled scripted outcomes for invalid keys, tier limits, queue pressure, and dependency failures. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between autoscale instances. Fixture responses and seeded traffic history are illustrative only. Anyone who can reach the public app can use the demo key and consume inference capacity.
+Set `DEMO_MODE=true` to enable the public demo. Open `/demo` to run real ResNet-18 classifications, send concurrent batches, inspect live health and metrics, and explore clearly labeled scripted outcomes for invalid keys, tier limits, queue pressure, and dependency failures. The demo key is `demo-starter-key`; it is intentionally public and only accepted in demo mode. Demo requests use a process-local sliding window, so counters reset when the service restarts and are not shared between autoscale instances. Fixture responses and seeded traffic history are illustrative only. Anyone who can reach the public app can use the demo key and consume inference capacity.
 
 This public release is a demo, not a protected paid API. For a protected production release, set `DEMO_MODE=false` and configure the secrets below; without them, inference remains fail-closed.
 
@@ -41,24 +69,7 @@ Queue defaults: capacity 128, max batch 8, batch collection wait 12 ms, inferenc
 
 Metrics keep bounded in-process latency samples and expose aggregate counters, percentiles, queue depth, batching statistics, and process/system memory. They do not expose keys, user payloads, or request headers. For multi-process or multi-instance production deployments, export metrics to a centralized monitoring system rather than relying on per-process counters.
 
-## Local development and tests
-
-From the repository root, sync the checked-in Python lockfile into the shared Replit package environment, then run:
-
-```sh
-UV_PROJECT_ENVIRONMENT=.pythonlibs uv sync --locked --inexact
-uvicorn inference_api.main:app --app-dir artifacts/api-server --host 0.0.0.0 --port 8000
-```
-
-For the interactive development playground, set `DEMO_MODE=true`; the Replit development workflow already does this. Without demo mode, `/health/ready` remains not ready and inference calls fail closed until both production secrets are configured.
-
-Run focused tests:
-
-```sh
-PYTHONPATH=artifacts/api-server pytest artifacts/api-server/tests
-```
-
-Example inference request:
+Example inference request (replace `sample.jpg` with an image you own or are licensed to use):
 
 ```sh
 IMAGE_B64="$(base64 -w 0 sample.jpg)"
