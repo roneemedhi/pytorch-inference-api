@@ -6,7 +6,7 @@ FastAPI image-classification API using pretrained ResNet-18 / ImageNet weights, 
 
 This directory is self-contained and can be published as the root of an API-only repository. It includes its own `pyproject.toml`, `uv.lock`, tests, MIT license, and third-party notices.
 
-For a Hugging Face Docker Space, the workspace-root `Dockerfile` is configured to build only this API package and listen on port `7860`. The root README declares the Docker SDK and app port expected by Spaces.
+For a free Hugging Face Gradio Space, the workspace-root [`app.py`](../../app.py) imports and mounts this FastAPI app, preserving its root API routes while hosting Gradio at `/gradio`. Root [`requirements.txt`](../../requirements.txt) pins the Space runtime, including CPU-only PyTorch, and the root README declares the Gradio SDK, Python, and Gradio versions. The root Dockerfile remains an optional deployment path for container-based hosts.
 
 Requirements: Python 3.13 or newer, [uv](https://docs.astral.sh/uv/), and network access to download the pretrained model weights on first startup.
 
