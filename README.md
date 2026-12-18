@@ -2,7 +2,7 @@
 
 > Serve machine-learning models through an API for application inference workflows.
 
-🚀 **Live Interactive Demo:** [Launch App](https://replit.com/@RoneeMedhi/PyTorch-Inference-API)  
+🚀 **Live Interactive Demo:** [Launch App](https://pytorchapi.productbyronee.me)  
 🌐 **Full Executive Portfolio:** [productbyronee.me](https://productbyronee.me)
 
 ---
