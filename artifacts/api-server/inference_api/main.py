@@ -145,6 +145,15 @@ def create_app() -> FastAPI:
                 response.headers["X-RateLimit-Remaining"] = str(rate_limit["remaining"])
                 response.headers["X-RateLimit-Tier"] = rate_limit["tier"]
             response.headers["X-Request-ID"] = request_id
+            if request.url.path.startswith(("/demo", "/metrics")):
+                response.headers["Content-Security-Policy"] = (
+                    "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; "
+                    "form-action 'self'; object-src 'none'; script-src 'self'; "
+                    "style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; "
+                    "connect-src 'self'; media-src 'self'; manifest-src 'self'"
+                )
+                response.headers["X-Content-Type-Options"] = "nosniff"
+                response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
             return response
         except Exception:
             failed = True
@@ -190,6 +199,22 @@ def create_app() -> FastAPI:
         if not request.app.state.settings.demo_mode:
             raise HTTPException(status_code=404, detail="Demo mode is disabled.")
         return DEMO_HTML
+
+    @app.get("/demo/{asset}", include_in_schema=False)
+    async def demo_asset(asset: str) -> Response:
+        assets = {"demo.css": ("demo.css", "text/css"), "demo.js": ("demo.js", "text/javascript"), "theme.js": ("theme.js", "text/javascript")}
+        if asset not in assets:
+            raise HTTPException(status_code=404, detail="Not found.")
+        name, media = assets[asset]
+        return Response(content=Path(__file__).with_name(name).read_text(encoding="utf-8"), media_type=media)
+
+    @app.get("/metrics/{asset}", include_in_schema=False)
+    async def metrics_asset(asset: str) -> Response:
+        assets = {"metrics.css": ("metrics.css", "text/css"), "metrics.js": ("metrics.js", "text/javascript")}
+        if asset not in assets:
+            raise HTTPException(status_code=404, detail="Not found.")
+        name, media = assets[asset]
+        return Response(content=Path(__file__).with_name(name).read_text(encoding="utf-8"), media_type=media)
 
     @app.get("/demo/api/status", tags=["demo"], include_in_schema=False)
     async def demo_status(request: Request) -> dict[str, Any]:
@@ -302,48 +327,7 @@ def create_app() -> FastAPI:
 
 DEMO_HTML = Path(__file__).with_name("demo.html").read_text(encoding="utf-8")
 
-METRICS_HTML = """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>Inference API · Metrics</title>
-  <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8edf5;background:#10151d}
-    *{box-sizing:border-box}body{margin:0;padding:40px 20px;background:radial-gradient(ellipse at 15% 0,#20334b 0,transparent 36%),#10151d}
-    main{max-width:1100px;margin:auto}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:30px}
-    .eyebrow{color:#6ee7c4;text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:700}
-    h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:8px 0}.sub{color:#8d9aab;margin:0}
-    .status{border:1px solid #2c4750;background:#152c2b;color:#74e2bd;border-radius:999px;padding:8px 13px;font-size:12px}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
-    .card{background:linear-gradient(145deg,#1a232e,#151c25);border:1px solid #293441;border-radius:15px;padding:20px;min-height:120px}
-    .label{font-size:12px;color:#97a5b5}.value{font-size:30px;font-weight:650;letter-spacing:-.04em;margin-top:13px}.unit{font-size:13px;color:#97a5b5;font-weight:500;letter-spacing:0}
-    .wide{grid-column:span 2}.section{font-size:13px;color:#bdc8d5;margin:4px 0 12px;font-weight:650}
-    .kv{display:flex;justify-content:space-between;border-top:1px solid #283441;padding:11px 0;color:#9daaba;font-size:13px}.kv strong{color:#e8edf5;font-weight:550}
-    .bar{height:7px;background:#27333f;border-radius:8px;overflow:hidden;margin-top:15px}.bar span{display:block;height:100%;width:0;background:#4bd6b2;transition:width .4s}
-    footer{color:#6f7d8e;font-size:12px;margin-top:18px}.error{color:#ff8b89}
-    @media(max-width:760px){body{padding:24px 14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:span 2}.top{align-items:flex-start;flex-direction:column}}
-  </style>
-</head>
-<body><main>
-  <header class="top"><div><div class="eyebrow">Runtime observability</div><h1>Inference metrics</h1><p class="sub">Live service health, batching, and resource usage.</p></div><div class="status" id="status">Connecting…</div></header>
-  <section class="grid">
-    <article class="card"><div class="label">Uptime</div><div class="value" id="uptime">—</div></article>
-    <article class="card"><div class="label">Requests</div><div class="value" id="requests">—</div></article>
-    <article class="card"><div class="label">Inferences</div><div class="value" id="inferences">—</div></article>
-    <article class="card"><div class="label">Error rate</div><div class="value" id="errors">—</div></article>
-    <article class="card"><div class="section">Execution time</div><div class="kv"><span>p50</span><strong id="p50">—</strong></div><div class="kv"><span>p95</span><strong id="p95">—</strong></div><div class="kv"><span>p99</span><strong id="p99">—</strong></div></article>
-    <article class="card"><div class="section">Queue and batching</div><div class="kv"><span>Queue depth</span><strong id="queue">—</strong></div><div class="kv"><span>Average batch</span><strong id="batch">—</strong></div><div class="kv"><span>Completed batches</span><strong id="batches">—</strong></div></article>
-    <article class="card wide"><div class="section">Process memory</div><div class="kv"><span>Resident memory</span><strong id="rss">—</strong></div><div class="kv"><span>System memory used</span><strong id="system">—</strong></div><div class="bar"><span id="memory-bar"></span></div></article>
-    <article class="card wide"><div class="section">Inference engine</div><div class="kv"><span>Model</span><strong id="model">—</strong></div><div class="kv"><span>Device</span><strong id="device">—</strong></div><div class="kv"><span>Redis rate limiter</span><strong id="redis">—</strong></div></article>
-  </section>
-  <footer>Metrics refresh every 5 seconds. No API keys or request payloads are exposed.</footer>
-</main>
-<script>
-const byId=id=>document.getElementById(id);
-const fmtBytes=n=>{if(!Number.isFinite(n))return "—";const units=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return n.toFixed(i?1:0)+" "+units[i]};
-async function refresh(){try{const r=await fetch("./metrics/data",{cache:"no-store"});if(!r.ok)throw Error("metrics request failed");const d=await r.json();const healthy=d.model.ready&&(d.dependencies.redis_connected||d.dependencies.demo_mode);byId("status").textContent=healthy?(d.dependencies.demo_mode?"Demo ready":"Operational"):"Degraded";byId("status").className="status"+(healthy?"":" error");byId("uptime").textContent=d.uptime_seconds<60?Math.floor(d.uptime_seconds)+"s":Math.floor(d.uptime_seconds/60)+"m";byId("requests").textContent=d.requests_total.toLocaleString();byId("inferences").textContent=d.inferences_total.toLocaleString();byId("errors").textContent=(d.error_rate*100).toFixed(2)+"%";byId("p50").textContent=d.latency_ms.p50+" ms";byId("p95").textContent=d.latency_ms.p95+" ms";byId("p99").textContent=d.latency_ms.p99+" ms";byId("queue").textContent=d.queue.depth+" / "+d.queue.capacity;byId("batch").textContent=d.batching.average_batch_size;byId("batches").textContent=d.batching.batches_total.toLocaleString();byId("rss").textContent=fmtBytes(d.memory.process_rss_bytes);byId("system").textContent=fmtBytes(d.memory.system_used_bytes)+" / "+fmtBytes(d.memory.system_total_bytes);byId("memory-bar").style.width=d.memory.system_percent+"%";byId("model").textContent=d.model.ready?d.model.name:"Not loaded";byId("device").textContent=d.model.device||"—";byId("redis").textContent=d.dependencies.demo_mode&&!d.dependencies.redis_connected?"Demo · in-memory":d.dependencies.redis_connected?"Connected":"Unavailable";}catch(e){byId("status").textContent="Metrics unavailable";byId("status").className="status error"}}refresh();setInterval(refresh,5000);
-</script></body></html>"""
+METRICS_HTML = Path(__file__).with_name("metrics.html").read_text(encoding="utf-8")
 
 
 app = create_app()

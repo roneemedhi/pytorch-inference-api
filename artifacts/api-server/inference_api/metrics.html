@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark"><script src="/demo/theme.js"></script>
+  <title>Inference API · Metrics</title>
+  <link rel="stylesheet" href="/metrics/metrics.css">
+</head>
+<body><main>
+  <header class="top"><div><div class="eyebrow">Runtime observability</div><h1>Inference metrics</h1><p class="sub">Live service health, batching, and resource usage.</p></div><button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button><div class="status" id="status">Connecting…</div></header>
+  <section class="grid">
+    <article class="card"><div class="label">Uptime</div><div class="value" id="uptime">—</div></article>
+    <article class="card"><div class="label">Requests</div><div class="value" id="requests">—</div></article>
+    <article class="card"><div class="label">Inferences</div><div class="value" id="inferences">—</div></article>
+    <article class="card"><div class="label">Error rate</div><div class="value" id="errors">—</div></article>
+    <article class="card"><div class="section">Execution time</div><div class="kv"><span>p50</span><strong id="p50">—</strong></div><div class="kv"><span>p95</span><strong id="p95">—</strong></div><div class="kv"><span>p99</span><strong id="p99">—</strong></div></article>
+    <article class="card"><div class="section">Queue and batching</div><div class="kv"><span>Queue depth</span><strong id="queue">—</strong></div><div class="kv"><span>Average batch</span><strong id="batch">—</strong></div><div class="kv"><span>Completed batches</span><strong id="batches">—</strong></div></article>
+    <article class="card wide"><div class="section">Process memory</div><div class="kv"><span>Resident memory</span><strong id="rss">—</strong></div><div class="kv"><span>System memory used</span><strong id="system">—</strong></div><div class="bar"><span id="memory-bar"></span></div></article>
+    <article class="card wide"><div class="section">Inference engine</div><div class="kv"><span>Model</span><strong id="model">—</strong></div><div class="kv"><span>Device</span><strong id="device">—</strong></div><div class="kv"><span>Redis rate limiter</span><strong id="redis">—</strong></div></article>
+  </section>
+  <footer>Metrics refresh every 5 seconds. No API keys or request payloads are exposed.</footer>
+</main>
+<script src="/metrics/metrics.js" defer></script></body></html>
